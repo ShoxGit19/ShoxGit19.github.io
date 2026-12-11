@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Telegram Text Bot</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -38,6 +39,15 @@
   .stack { display: flex; flex-wrap: wrap; gap: 7px; }
   .stack span { background: #16233f; color: #9cc3ff; border-radius: 6px; padding: 4px 11px; font-size: 12.5px; font-weight: 600; }
   h2 { font-size: 13px; color: #8fa0c2; font-weight: 600; }
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    #stage { position: static !important; width: auto; height: auto; transform: none !important; display: flex; flex-direction: column; gap: 18px; padding: 10px; }
+    .phone { height: calc(100vh - 20px); min-height: 460px; flex: 0 0 auto; }
+    .info { height: auto; }
+    h1 { font-size: 22px; }
+    .cards { grid-template-columns: 1fr; }
+    input { font-size: 16px; }
+  }
 </style>
 </head>
 <body>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SQL Analysis</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -23,6 +24,18 @@
   th { position: sticky; top: 0; background: #16223e; text-align: left; padding: 8px 16px; font: 700 12px Consolas, monospace; color: #9fb3dc; }
   td { padding: 5px 16px; border-top: 1px solid #1f2c4a; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    #stage { position: static; width: auto; height: auto; display: flex; flex-direction: column; padding: 12px; }
+    #list { display: flex !important; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    #list button { flex: 0 0 210px; }
+    aside a { order: 1; }
+    section { display: flex; flex-direction: column; height: auto; }
+    pre { font-size: 12px; padding: 12px 14px; }
+    .panel { flex: 0 0 auto; }
+    td, th { white-space: nowrap; }
+    td { padding: 6px 12px; } th { padding: 8px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -73,6 +86,7 @@ SQL.queries.forEach((q, i) => {
 });
 show(Math.min(SQL.queries.length - 1, Math.max(0, Number(params.get("page") || 1) - 1)));
 function fit() {
+  if (matchMedia("(max-width: 760px)").matches) { document.getElementById("stage").removeAttribute("style"); return; }
   const k = Math.min(innerWidth / 1280, innerHeight / 720);
   const stage = document.getElementById("stage");
   stage.style.transform = `scale(${k})`;
