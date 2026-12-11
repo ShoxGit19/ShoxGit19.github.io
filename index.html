@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shohjahon G'aybullayev — Data Analyst Engineer</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #fff; --line: #e3e8ef; --ink: #0f1b2d;
+    --text: #3d4a5c; --muted: #6b778a; --blue: #2563eb; --soft: #edf3fe; --navy: #0a1222;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+  /* ---- Top menu ---- */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 5; border-bottom: 1px solid transparent; transition: background .25s, border-color .25s, box-shadow .25s; color: #fff; }
+  nav.scrolled { background: rgba(10,18,34,.88); backdrop-filter: blur(14px); border-color: rgba(255,255,255,.08); box-shadow: 0 8px 28px rgba(0,0,0,.22); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; }
+  .logo { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .logo i { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #3b82f6, #7c3aed); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 15px; box-shadow: 0 6px 18px rgba(99,102,241,.45); }
+  .logo b { font-size: 16px; font-weight: 650; }
+  .menu { display: flex; gap: 2px; list-style: none; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); }
+  .menu a { display: block; padding: 6px 15px; border-radius: 999px; font-size: 14px; font-weight: 500; color: #c6d1e6; transition: background .2s, color .2s; white-space: nowrap; }
+  .menu a:hover { color: #fff; background: rgba(255,255,255,.09); }
+  .menu a.active { color: var(--navy); background: #fff; }
+  .tools { display: flex; align-items: center; gap: 12px; }
+  .lang { display: flex; padding: 4px; gap: 2px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+  .lang button { border: 0; background: none; color: #a9b7d1; font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: .5px; padding: 3px 9px; border-radius: 7px; cursor: pointer; }
+  .lang button:hover { color: #fff; }
+  .lang button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+
+  /* ---- Buttons ---- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 12px; font-weight: 600; font-size: 15px; white-space: nowrap; transition: transform .18s, box-shadow .18s, background .18s, border-color .18s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; box-shadow: 0 10px 26px rgba(79,70,229,.42); }
+  .btn.primary:hover { box-shadow: 0 16px 34px rgba(79,70,229,.55); }
+  .btn.glass { color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); }
+  .btn.glass:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.35); }
+  .btn.small { height: 40px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+
+  /* ---- Hero ---- */
+  header { position: relative; overflow: hidden; background: var(--navy); color: #b9c6de; padding: 150px 0 132px; }
+  header::before { content: ""; position: absolute; inset: 0; background:
+    radial-gradient(620px 420px at 82% 30%, rgba(124,58,237,.34), transparent 70%),
+    radial-gradient(560px 420px at 8% 90%, rgba(37,99,235,.30), transparent 70%); }
+  header::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); mask-image: linear-gradient(180deg, #000, transparent 85%); }
+  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; gap: 56px; align-items: center; }
+  .company { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .company-logo { display: block; }
+  .company-logo img { display: block; width: 180px; height: auto; }
+  .company small { display: flex; align-items: center; gap: 9px; color: #b9c6de; font-size: 15px; font-weight: 500; padding-left: 4px; }
+  .company small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.22); }
+  header h1 { color: #fff; font-size: clamp(36px, 5.6vw, 60px); letter-spacing: -1.2px; line-height: 1.1; margin: 20px 0 8px; }
+  .role { font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; background: linear-gradient(90deg, #60a5fa, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+  header p { max-width: 600px; font-size: 17px; margin-top: 16px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 32px; }
+  .social { display: flex; gap: 10px; margin-left: 6px; }
+  .social a { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); color: #fff; transition: transform .18s, background .18s, border-color .18s; }
+  .social a:hover { transform: translateY(-3px); background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+  .social svg.brand { width: 26px; height: 26px; }
+  svg.brand { width: 18px; height: 18px; flex: 0 0 auto; }
+  .ring { padding: 5px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #a855f7); box-shadow: 0 24px 60px rgba(79,70,229,.4); }
+  .photo { width: 220px; height: 220px; border-radius: 50%; background: #121d36; display: grid; place-items: center; overflow: hidden; position: relative; color: #a5b4fc; font-size: 64px; font-weight: 700; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---- Content ---- */
+  .services { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: -64px; }
+  .service { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 16px 40px rgba(15,27,45,.1); transition: transform .2s, box-shadow .2s; }
+  .service:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(15,27,45,.15); }
+  .service i { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; margin-bottom: 16px; }
+  .service i svg.ic { width: 23px; height: 23px; }
+  .service h3 { font-size: 17px; margin-bottom: 6px; }
+  .service p { font-size: 14px; }
+  .service small { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--blue); font-size: 12.5px; font-weight: 600; }
+  section { padding-top: 80px; scroll-margin-top: 20px; }
+  h2 { font-size: 26px; margin-bottom: 26px; display: flex; align-items: center; gap: 14px; }
+  h2::before { content: ""; width: 5px; height: 26px; border-radius: 3px; background: linear-gradient(#2563eb, #7c3aed); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .about { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; align-items: start; }
+  .about p + p { margin-top: 12px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; padding: 22px 24px; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { color: var(--ink); font-weight: 600; }
+  .skills { overflow: hidden; }
+  .row { display: grid; grid-template-columns: 230px 1fr; gap: 16px; padding: 18px 24px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row h3 { font-size: 15px; padding-top: 3px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { background: var(--soft); color: #1747a8; border-radius: 6px; padding: 3px 11px; font-size: 13px; font-weight: 600; }
+  .project { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 20px; overflow: hidden; transition: box-shadow .2s, transform .2s; }
+  .project:hover { box-shadow: 0 16px 36px rgba(15,27,45,.09); transform: translateY(-2px); }
+  .info { padding: 28px; }
+  .info h3 { font-size: 19px; margin-bottom: 10px; }
+  .info .tags { margin: 18px 0 22px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .open { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(79,70,229,.3); transition: transform .18s, box-shadow .18s; }
+  .open:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(79,70,229,.42); }
+  .code { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 600; transition: border-color .18s, background .18s; }
+  .code:hover { border-color: var(--blue); background: var(--soft); }
+  .visual { background: #f9fbfd; border-left: 1px solid var(--line); padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+  .visual h4 { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 16px; }
+  .bar { display: grid; grid-template-columns: 120px 1fr 40px; gap: 12px; align-items: center; font-size: 13px; margin-bottom: 10px; }
+  .bar i { height: 16px; background: #e8edf5; border-radius: 3px; overflow: hidden; }
+  .bar i::after { content: ""; display: block; height: 100%; width: var(--v); background: var(--blue); }
+  .bar b { text-align: right; color: var(--ink); }
+  .flow { list-style: none; counter-reset: step; }
+  .flow li { counter-increment: step; position: relative; padding: 0 0 14px 38px; font-size: 14px; }
+  .flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 25px; bottom: 1px; width: 2px; background: #c9d8f5; }
+  .timeline { list-style: none; }
+  .timeline li { display: grid; grid-template-columns: 220px 1fr; }
+  .date { padding: 2px 24px 28px 0; color: var(--muted); font-size: 14px; text-align: right; }
+  .job { position: relative; border-left: 2px solid var(--line); padding: 0 0 28px 28px; }
+  .job::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 3px solid var(--blue); }
+  .job h3 { font-size: 17px; }
+  .job strong { display: block; color: var(--blue); font-size: 14px; margin-bottom: 6px; }
+  .duties { margin: 8px 0 12px; padding-left: 18px; }
+  .timeline .duties li { display: list-item; margin-bottom: 4px; }
+  .duties li::marker { color: var(--blue); }
+  .edu { padding: 22px 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .edu h3 { font-size: 17px; }
+  .edu + .edu { margin-top: 14px; }
+  .edu > div { flex: 1 1 320px; }
+
+  /* ---- Contact ---- */
+  .contact-box { position: relative; overflow: hidden; border-radius: 20px; padding: 40px; color: #b9c6de; background: radial-gradient(500px 300px at 90% 0%, rgba(124,58,237,.4), transparent 70%), var(--navy); }
+  .contact-box h2 { color: #fff; margin-bottom: 6px; }
+  .contact-box > p { margin-bottom: 26px; }
+  .contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .contact a { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); transition: transform .18s, background .18s, border-color .18s; }
+  .contact a:hover { transform: translateY(-3px); background: rgba(255,255,255,.11); border-color: rgba(165,180,252,.6); }
+  .contact i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; flex: 0 0 auto; }
+  .contact i svg.ic { width: 21px; height: 21px; }
+  .contact i svg.brand { width: 32px; height: 32px; }
+  .contact i:has(svg.brand) { background: none; }
+  .contact span { display: block; font-size: 12px; color: #94a3c0; }
+  .contact b { color: #fff; font-size: 14px; overflow-wrap: anywhere; }
+  footer { margin-top: 48px; padding: 24px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  /* ---- Dashboard window ---- */
+  dialog { width: min(1500px, 97vw); max-width: 97vw; height: min(900px, 94vh); max-height: 94vh; margin: auto; border: 0; border-radius: 12px; overflow: hidden; }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgba(10,18,34,.78); }
+  .bar-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .bar-top button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 16px; cursor: pointer; font: inherit; font-weight: 600; }
+  .bar-top button:hover { border-color: var(--blue); color: var(--blue); }
+  dialog iframe { flex: 1; width: 100%; border: 0; }
+
+  @media (max-width: 980px) { .menu { display: none; } }
+  @media (max-width: 760px) {
+    .logo b, nav .btn { display: none; }
+    header { padding-top: 112px; }
+    .hero, .about, .project, .row, .timeline li { grid-template-columns: 1fr; }
+    .ring { order: -1; justify-self: start; }
+    .photo { width: 130px; height: 130px; font-size: 38px; }
+    .hero { gap: 24px; }
+    .services { grid-template-columns: 1fr; }
+    .visual { border-left: 0; border-top: 1px solid var(--line); }
+    .date { text-align: left; padding: 0 0 4px 30px; border-left: 2px solid var(--line); }
+    .contact-box { padding: 26px 18px; }
+    .contact { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.500l1.800 4.500-2.200 1.600a12 12 0 0 0 5.800 5.800l1.600-2.200L20 15.500V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5.4 11.8 17 7.3c.54-.2 1.01.13.84.95l-1.98 9.3c-.14.66-.54.82-1.09.51l-3.02-2.23-1.46 1.4c-.16.16-.3.3-.61.3l.22-3.07 5.59-5.05c.24-.22-.05-.34-.38-.12l-6.91 4.35-2.98-.93c-.65-.2-.66-.65.18-.91z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" fill="#fff"/><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 12.5v-2M10.5 12.5v-5M13 12.5v-3.5"/></symbol>
+  <symbol id="i-leetcode" viewBox="0 0 24 24"><g fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path stroke="currentColor" d="M13.8 2.8 6.2 10.8"/><path stroke="#FFA116" d="M6.2 10.8a3.9 3.9 0 0 0 0 5.4l3.3 3.5a4 4 0 0 0 5.7 0l2.1-2.1M9.3 7.6l.9-.9a4 4 0 0 1 5.7 0l1.9 2"/><path stroke="#B3B3B3" d="M10.5 13.6h10"/></g></symbol>
+  <symbol id="i-lemur" viewBox="0 0 24 24"><g fill="#E8262D"><circle cx="3.8" cy="11.5" r="3.4"/><circle cx="20.2" cy="11.5" r="3.4"/><circle cx="12" cy="12" r="10"/></g><g fill="#fff"><circle cx="8.9" cy="10.6" r="3.7"/><circle cx="15.1" cy="10.6" r="3.7"/><ellipse cx="12" cy="15.6" rx="6" ry="4.4"/></g><g fill="#111"><circle cx="9.2" cy="11" r="1.7"/><circle cx="14.8" cy="11" r="1.7"/></g><path fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" d="M9.4 16.2c1.5 1.4 3.7 1.4 5.2 0"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><i>SG</i><b data-i18n="name"></b></a>
+    <ul class="menu">
+      <li><a href="#about" data-i18n="about"></a></li>
+      <li><a href="#skills" data-i18n="skills"></a></li>
+      <li><a href="#projects" data-i18n="projects"></a></li>
+      <li><a href="#experience" data-i18n="experience"></a></li>
+      <li><a href="#education" data-i18n="education"></a></li>
+    </ul>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="uz">UZ</button>
+        <button type="button" data-lang="ru">RU</button>
+      </div>
+      <a class="btn primary small" href="#contact"><svg class="ic"><use href="#i-mail"/></svg><span data-i18n="contactBtn"></span></a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap hero">
+    <div>
+      <div class="company">
+        <span class="company-logo"><img src="centrum-logo.png" alt="Centrum Air"></span>
+        <small>Data Analyst Engineer</small>
+      </div>
+      <h1 data-i18n="name"></h1>
+      <div class="role">Data Analyst Engineer</div>
+      <p data-i18n="intro"></p>
+      <div class="actions">
+        <a class="btn primary" href="#projects"><span data-i18n="viewProjects"></span><svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn glass" href="Shohjahon_Gaybullayev_CV.pdf" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="downloadCV"></span></a>
+        <div class="social">
+          <a href="https://t.me/gaybullayeev19" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg class="brand"><use href="#i-send"/></svg></a>
+          <a href="https://linkedin.com/in/shohjahon-g-aybullayev-b93765299" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="brand"><use href="#i-linkedin"/></svg></a>
+          <a href="https://github.com/ShoxGit19" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="brand"><use href="#i-github"/></svg></a>
+          <a href="https://leetcode.com/u/ShoxGit19/" target="_blank" rel="noopener" aria-label="LeetCode" title="LeetCode"><svg class="brand"><use href="#i-leetcode"/></svg></a>
+          <a href="https://datalemur.com/profile" target="_blank" rel="noopener" aria-label="DataLemur" title="DataLemur"><svg class="brand"><use href="#i-lemur"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <!-- Rasm qo'shish uchun shu papkaga photo.jpg faylini tashlang -->
+    <div class="ring"><div class="photo">SG<img src="photo.jpg" alt="Shohjahon G'aybullayev" onerror="this.remove()"></div></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="services">
+    <div class="service"><i><svg class="ic"><use href="#i-flow"/></svg></i><h3 data-i18n="srv1T"></h3><p data-i18n="srv1"></p><small>SQL · Snowflake · dbt · Azure · Docker</small></div>
+    <div class="service"><i><svg class="ic"><use href="#i-chart"/></svg></i><h3 data-i18n="srv2T"></h3><p data-i18n="srv2"></p><small>Power BI · DAX · Tableau · Superset · Excel</small></div>
+    <div class="service"><i><svg class="ic"><use href="#i-search"/></svg></i><h3 data-i18n="srv3T"></h3><p data-i18n="srv3"></p><small>Python · Pandas · NumPy · Scikit-learn</small></div>
+  </div>
+
+  <section id="about">
+    <h2 data-i18n="about"></h2>
+    <div class="about">
+      <div><p data-i18n="about1"></p><p data-i18n="about2"></p></div>
+      <dl class="card">
+        <dt data-i18n="fullName"></dt><dd data-i18n="fullNameV"></dd>
+        <dt data-i18n="birth"></dt><dd>19.07.2004</dd>
+        <dt data-i18n="location"></dt><dd data-i18n="locationV"></dd>
+        <dt data-i18n="languages"></dt><dd data-i18n="languagesV"></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 data-i18n="skills"></h2>
+    <div class="card skills">
+      <div class="row"><h3 data-i18n="skillBI"></h3><div class="tags"><span>Power BI</span><span>DAX</span><span>Tableau</span><span>Apache Superset</span><span>Excel</span><span>PowerPoint</span><span>Matplotlib</span><span>Seaborn</span></div></div>
+      <div class="row"><h3>Data Engineering</h3><div class="tags"><span>ETL</span><span>Snowflake</span><span>dbt</span><span>Azure</span><span>Linux</span><span>Docker</span><span>Git</span></div></div>
+      <div class="row"><h3 data-i18n="skillDB"></h3><div class="tags"><span>SQL</span><span>PostgreSQL</span><span>MySQL</span><span>Oracle</span></div></div>
+      <div class="row"><h3>Python</h3><div class="tags"><span>Pandas</span><span>NumPy</span><span>Scikit-learn</span><span>BeautifulSoup</span><span>Django REST Framework</span><span>Flask</span></div></div>
+      <div class="row"><h3 data-i18n="skillSoft"></h3><div class="tags"><span data-i18n="soft1"></span><span data-i18n="soft2"></span><span data-i18n="soft3"></span></div></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 data-i18n="projects"></h2>
+
+    <article class="card project">
+      <div class="info">
+        <h3>National Health Analysis</h3>
+        <p data-i18n="healthText"></p>
+        <div class="tags"><span>Power BI</span><span>DAX</span><span>Excel</span></div>
+        <div class="links">
+          <button class="open" type="button" data-dashboard="health"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="openDash"></span></button>
+          <a class="code" href="https://github.com/ShoxGit19/Health-Analysis" target="_blank" rel="noopener"><svg class="brand"><use href="#i-github"/></svg>GitHub</a>
+        </div>
+      </div>
+      <div class="visual">
+        <h4 data-i18n="healthChart"></h4>
+        <div class="bar"><span data-i18n="abnormal"></span><i style="--v:55%"></i><b>55%</b></div>
+        <div class="bar"><span data-i18n="inconclusive"></span><i style="--v:35%"></i><b>35%</b></div>
+        <div class="bar"><span data-i18n="normal"></span><i style="--v:10%"></i><b>10%</b></div>
+      </div>
+    </article>
+
+    <article class="card project">
+      <div class="info">
+        <h3>SQL Analysis: Hospital Data</h3>
+        <p data-i18n="sqlText"></p>
+        <div class="tags"><span>SQL</span><span>CTE</span><span>Window Functions</span><span>JOIN</span></div>
+        <div class="links">
+          <button class="open" type="button" data-dashboard="sql"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="openQueries"></span></button>
+        </div>
+      </div>
+      <div class="visual">
+        <h4 data-i18n="sqlAnswers"></h4>
+        <ol class="flow"><li data-i18n="sql1"></li><li data-i18n="sql2"></li><li data-i18n="sql3"></li><li data-i18n="sql4"></li></ol>
+      </div>
+    </article>
+
+    <article class="card project">
+      <div class="info">
+        <h3>UEFA Champions League Analytics</h3>
+        <p data-i18n="uefaText"></p>
+        <div class="tags"><span>Power BI</span><span>PostgreSQL</span><span>Python</span><span>Docker</span></div>
+        <div class="links">
+          <button class="open" type="button" data-dashboard="uefa"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="openDash"></span></button>
+          <a class="code" href="https://github.com/ShoxGit19/UEFA-Champions-League-Analytics-2015-2027" target="_blank" rel="noopener"><svg class="brand"><use href="#i-github"/></svg>GitHub</a>
+        </div>
+      </div>
+      <div class="visual">
+        <h4 data-i18n="dataFlow"></h4>
+        <ol class="flow"><li data-i18n="uefa1"></li><li data-i18n="uefa2"></li><li data-i18n="uefa3"></li><li data-i18n="uefa4"></li></ol>
+      </div>
+    </article>
+
+    <article class="card project">
+      <div class="info">
+        <h3>Telegram Text Bot</h3>
+        <p data-i18n="botText"></p>
+        <div class="tags"><span>Python</span><span>python-telegram-bot</span><span>Tesseract OCR</span><span>Flask</span></div>
+        <!-- Repozitoriy tozalangach, GitHub tugmasini shu yerga qo'shing: https://github.com/ShoxGit19/Telegram_BOT -->
+        <div class="links">
+          <button class="open" type="button" data-dashboard="bot"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="tryBot"></span></button>
+        </div>
+      </div>
+      <div class="visual">
+        <h4 data-i18n="botCan"></h4>
+        <ol class="flow"><li data-i18n="bot1"></li><li data-i18n="bot2"></li><li data-i18n="bot3"></li><li data-i18n="bot4"></li></ol>
+      </div>
+    </article>
+  </section>
+
+  <section id="experience">
+    <h2 data-i18n="workExperience"></h2>
+    <ol class="timeline">
+      <li><div class="date" data-i18n="job1d"></div><div class="job"><h3 data-i18n="job1t"></h3><strong data-i18n="job1c"></strong><ul class="duties"><li data-i18n="job1_1"></li><li data-i18n="job1_2"></li><li data-i18n="job1_3"></li><li data-i18n="job1_4"></li></ul><div class="tags"><span>Router / Switch</span><span>Active Directory</span><span>DNS</span><span>Server</span></div></div></li>
+      <li><div class="date" data-i18n="job2d"></div><div class="job"><h3 data-i18n="job2t"></h3><strong data-i18n="job2c"></strong><ul class="duties"><li data-i18n="job2_1"></li><li data-i18n="job2_2"></li><li data-i18n="job2_3"></li><li data-i18n="job2_4"></li></ul><div class="tags"><span>Snowflake</span><span>dbt</span><span>Azure Cloud</span><span>SQL</span><span>ETL</span></div></div></li>
+      <li><div class="date" data-i18n="job3d"></div><div class="job"><h3>Data Analyst</h3><strong>Merit Chemicals</strong><ul class="duties"><li data-i18n="job3_1"></li><li data-i18n="job3_2"></li><li data-i18n="job3_3"></li><li data-i18n="job3_4"></li></ul><div class="tags"><span>Power BI</span><span>Excel</span><span>DAX</span><span>Marketing KPIs</span></div></div></li>
+      <li><div class="date" data-i18n="job4d"></div><div class="job"><h3>Data Analyst Engineer</h3><strong>Centrum Air</strong><ul class="duties"><li data-i18n="job4_1"></li><li data-i18n="job4_2"></li><li data-i18n="job4_3"></li><li data-i18n="job4_4"></li><li data-i18n="job4_5"></li></ul><div class="tags"><span>Apache Superset</span><span>PostgreSQL</span><span>SQL</span><span>ETL</span><span>Linux</span><span>Data Warehouse</span><span>Power BI</span><span>IATA</span></div></div></li>
+    </ol>
+  </section>
+
+  <section id="education">
+    <h2 data-i18n="education"></h2>
+    <div class="card edu">
+      <div><h3 data-i18n="university"></h3><p data-i18n="degree"></p></div>
+      <p data-i18n="eduDate"></p>
+    </div>
+    <div class="card edu">
+      <div><h3 data-i18n="military"></h3><p data-i18n="militaryText"></p></div>
+      <p data-i18n="militaryDate"></p>
+    </div>
+    <div class="card edu">
+      <div><h3 data-i18n="course"></h3><p data-i18n="courseText"></p></div>
+      <p data-i18n="courseDate"></p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-box">
+      <h2 data-i18n="contactTitle"></h2>
+      <p data-i18n="contactText"></p>
+      <div class="contact">
+        <a href="mailto:shohjahon1922@gmail.com" title="Email"><i><svg class="ic"><use href="#i-mail"/></svg></i><div><span>Email</span><b>shohjahon1922@gmail.com</b></div></a>
+        <a href="tel:+998946541922" title="Phone"><i><svg class="ic"><use href="#i-phone"/></svg></i><div><span data-i18n="phone"></span><b>+998 94 654 19 22</b></div></a>
+        <a href="https://t.me/gaybullayeev19" target="_blank" rel="noopener" title="Telegram"><i><svg class="brand"><use href="#i-send"/></svg></i><div><span>Telegram</span><b>@gaybullayeev19</b></div></a>
+        <a href="https://linkedin.com/in/shohjahon-g-aybullayev-b93765299" target="_blank" rel="noopener" title="LinkedIn"><i><svg class="brand"><use href="#i-linkedin"/></svg></i><div><span>LinkedIn</span><b data-i18n="name"></b></div></a>
+        <a href="https://leetcode.com/u/ShoxGit19/" target="_blank" rel="noopener" title="LeetCode"><i><svg class="brand"><use href="#i-leetcode"/></svg></i><div><span>LeetCode</span><b>ShoxGit19</b></div></a>
+        <a href="https://datalemur.com/profile" target="_blank" rel="noopener" title="DataLemur"><i><svg class="brand"><use href="#i-lemur"/></svg></i><div><span>DataLemur</span><b>ShoxGit19</b></div></a>
+        <a href="https://github.com/ShoxGit19" target="_blank" rel="noopener" title="GitHub"><i><svg class="brand"><use href="#i-github"/></svg></i><div><span>GitHub</span><b>ShoxGit19</b></div></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 <span data-i18n="name"></span></div></footer>
+
+<dialog id="viewer">
+  <div class="bar-top"><b id="viewer-title"></b><button type="button" id="viewer-close" data-i18n="close"></button></div>
+  <iframe id="viewer-frame" title="Dashboard" allowfullscreen></iframe>
+</dialog>
+
+<script>
+// Barcha matnlar: [inglizcha, o'zbekcha, ruscha]
+const TEXT = {
+  name: ["Shohjahon G'aybullayev", "Şohjahon Ğaybullayev", "Shohjahon G'aybullayev"],
+  about: ["About", "Haqimda", "Обо мне"],
+  skills: ["Skills", "Könikmalar", "Навыки"],
+  projects: ["Projects", "Loyihalar", "Проекты"],
+  experience: ["Experience", "Tajriba", "Опыт"],
+  education: ["Education", "Taʼlim", "Образование"],
+  contactBtn: ["Contact", "Boğlaniş", "Связаться"],
+  intro: ["From ETL pipelines to Power BI dashboards: I collect data, put it in order and turn it into something a business can make decisions with.",
+    "ETL pipelineʼlardan Power BI dashboardlargaça: maʼlumotni yiğaman, tartibga solaman va biznes qaror qabul qila oladigan körinişga keltiraman.",
+    "От ETL-пайплайнов до дашбордов Power BI: собираю данные, привожу их в порядок и превращаю в основу для бизнес-решений."],
+  viewProjects: ["View projects", "Loyihalarni köriş", "Смотреть проекты"],
+  downloadCV: ["Download CV", "CV yuklab oliş", "Скачать CV"],
+  srv1T: ["Data pipelines", "Maʼlumot pipelineʼlari", "Пайплайны данных"],
+  srv1: ["I build automated ETL pipelines that collect data from different sources and load it into a Data Warehouse.",
+    "Turli manbalardan maʼlumot yiğib, Data Warehouseʼga yuklaydigan avtomatlaştirilgan ETL pipelineʼlar quraman.",
+    "Строю автоматизированные ETL-пайплайны, которые собирают данные из разных источников и загружают их в хранилище."],
+  srv2T: ["BI dashboards", "BI dashboardlar", "BI-дашборды"],
+  srv2: ["I design interactive dashboards that show key business metrics clearly and compare them over time.",
+    "Asosiy biznes körsatkiçlarini tuşunarli körsatadigan va davrlar böyiça soliştiradigan interaktiv dashboardlar yarataman.",
+    "Создаю интерактивные дашборды, которые наглядно показывают ключевые показатели и сравнивают их по периодам."],
+  srv3T: ["Data analysis", "Maʼlumotlar tahlili", "Анализ данных"],
+  srv3: ["I clean and explore data, find trends and build forecasting models that support decisions.",
+    "Maʼlumotni tozalab örganaman, tendensiyalarni topaman va qaror qabul qilişga yordam beradigan başorat modellarini quraman.",
+    "Очищаю и исследую данные, нахожу тенденции и строю прогнозные модели для принятия решений."],
+  about1: ["I currently work as a Data Analyst Engineer at Centrum Air, where I build automated ETL pipelines into the Data Warehouse and Power BI dashboards for key business metrics.",
+    "Hozir Centrum Air kompaniyasida Data Analyst Engineer bölib işlayman: Data Warehouse uçun avtomatlaştirilgan ETL pipelineʼlar quraman va asosiy biznes körsatkiçlari uçun Power BI dashboardlar yarataman.",
+    "Сейчас работаю Data Analyst Engineer в Centrum Air: строю автоматизированные ETL-пайплайны в хранилище данных и дашборды Power BI по ключевым бизнес-показателям."],
+  about2: ["I have also worked as a Data Engineer at Data Smart Solutions on US projects with Snowflake, dbt and Azure, so I understand both the analysis and the data infrastructure behind it.",
+    "Data Smart Solutions kompaniyasida AQŞ loyihalarida Snowflake, dbt va Azure bilan Data Engineer bölib işlaganman. Şu sababli tahlilni ham, uning ortidagi maʼlumot infratuzilmasini ham tuşunaman.",
+    "Работал Data Engineer в компании Data Smart Solutions над проектами из США со Snowflake, dbt и Azure, поэтому понимаю и аналитику, и стоящую за ней инфраструктуру данных."],
+  fullName: ["Full name", "Töliq ism", "Полное имя"],
+  fullNameV: ["G'aybullayev Shohjahon Narzullo o'g'li", "Ğaybullayev Şohjahon Narzullo öğli", "Гайбуллаев Шохжахон Нарзулло угли"],
+  birth: ["Date of birth", "Tuğilgan sana", "Дата рождения"],
+  location: ["Location", "Manzil", "Город"],
+  locationV: ["Tashkent, Uzbekistan", "Toşkent, Özbekiston", "Ташкент, Узбекистан"],
+  languages: ["Languages", "Tillar", "Языки"],
+  languagesV: ["Uzbek (native), English (B2), Russian (A2)", "Özbek (ona tili), ingliz (B2), rus (A2)", "Узбекский (родной), английский (B2), русский (A2)"],
+  skillBI: ["BI & visualization", "BI va vizualizatsiya", "BI и визуализация"],
+  skillDB: ["Databases", "Maʼlumotlar bazasi", "Базы данных"],
+  skillSoft: ["Soft skills", "Şaxsiy könikmalar", "Гибкие навыки"],
+  soft1: ["Communication", "Muloqot", "Коммуникация"],
+  soft2: ["Stakeholder management", "Manfaatdor tomonlar bilan işlaş", "Работа с заказчиками"],
+  soft3: ["Rapport building", "Işonçli munosabat örnatiş", "Построение доверия"],
+  openDash: ["Open dashboard", "Dashboardni oçiş", "Открыть дашборд"],
+  healthText: ["A Power BI dashboard on 55,500 records showing patient demographics, clinical trends and treatment costs across US hospitals (2019–2024).",
+    "55 500 ta yozuv asosida AQŞ şifoxonalaridagi bemorlar demografiyasi, klinik tendensiyalar va davolaniş xarajatlarini (2019–2024) körsatuvçi Power BI dashboardi.",
+    "Дашборд Power BI на 55 500 записях: демография пациентов, клинические тенденции и расходы на лечение в больницах США (2019–2024)."],
+  healthChart: ["Test results distribution", "Tahlil natijalari taqsimoti", "Распределение результатов анализов"],
+  abnormal: ["Abnormal", "Meʼyordan taşqari", "Отклонение"],
+  inconclusive: ["Inconclusive", "Noaniq", "Неопределённый"],
+  normal: ["Normal", "Meʼyorda", "Норма"],
+  uefaText: ["Champions League data model, a Power BI dashboard across 12 seasons and a prediction service that runs automatically every day at 09:00.",
+    "Çempionlar Ligasi maʼlumotlar modeli, 12 mavsumlik Power BI dashboardi va har kuni soat 09:00 da avtomatik işlaydigan başorat xizmati.",
+    "Модель данных Лиги чемпионов, дашборд Power BI за 12 сезонов и сервис прогнозов, который запускается каждый день в 09:00."],
+  dataFlow: ["Data flow", "Maʼlumot oqimi", "Поток данных"],
+  uefa1: ["Excel source file", "Excel manba fayli", "Исходный файл Excel"],
+  uefa2: ["Loading with Python", "Python orqali yuklaş", "Загрузка через Python"],
+  uefa3: ["Neon PostgreSQL database", "Neon PostgreSQL maʼlumotlar bazasi", "База данных Neon PostgreSQL"],
+  uefa4: ["Power BI dashboard and predictions (Railway)", "Power BI dashboard va başoratlar (Railway)", "Дашборд Power BI и прогнозы (Railway)"],
+  botText: ["A Telegram bot for working with text: it converts Uzbek between Latin and Cyrillic, translates between Uzbek, Russian and English, reads text from images and works with voice messages.",
+    "Matn bilan işlaydigan Telegram bot: özbekça matnni lotin va kirill örtasida ögiradi, özbek, rus va ingliz tillariga tarjima qiladi, rasmdan matn oladi va ovozli xabarlar bilan işlaydi.",
+    "Telegram-бот для работы с текстом: переводит узбекский текст между латиницей и кириллицей, переводит между узбекским, русским и английским, распознаёт текст на картинках и работает с голосовыми сообщениями."],
+  tryBot: ["Try the bot", "Botni sinab köriş", "Попробовать бота"],
+  botCan: ["What it can do", "Bot nimalar qila oladi", "Что умеет бот"],
+  bot1: ["Latin ↔ Cyrillic, including TXT and Word files", "Lotin ↔ kirill, TXT va Word fayllar ham", "Латиница ↔ кириллица, включая файлы TXT и Word"],
+  bot2: ["Translation: Uzbek, Russian, English", "Tarjima: özbek, rus, ingliz", "Перевод: узбекский, русский, английский"],
+  bot3: ["Text from images (OCR)", "Rasmdan matn oliş (OCR)", "Текст из изображений (OCR)"],
+  bot4: ["Voice to text and text to voice", "Ovozdan matn va matndan ovoz", "Голос в текст и текст в голос"],
+  sqlText: ["Six analytical SQL queries on 55,500 hospital records, each shown with its real result.",
+    "55 500 ta şifoxona yozuvi ustida oltita tahliliy SQL sörov, har biri haqiqiy natijasi bilan.",
+    "Шесть аналитических SQL-запросов по 55 500 записям о пациентах, каждый с реальным результатом."],
+  openQueries: ["View queries", "Sörovlarni köriş", "Смотреть запросы"],
+  sqlAnswers: ["Questions it answers", "Qaysi savollarga javob beradi", "На какие вопросы отвечает"],
+  sql1: ["How does billing change year over year?", "Hisob yildan yilga qanday özgaryapti?", "Как меняются счета год к году?"],
+  sql2: ["Which hospitals lead for each condition?", "Har bir kasallik böyiça qaysi şifoxona oldinda?", "Какие больницы лидируют по каждому заболеванию?"],
+  sql3: ["How do stay and cost differ by age?", "Yoşga qarab yotiş muddati va xarajat qanday farq qiladi?", "Как срок и расходы зависят от возраста?"],
+  sql4: ["Where are unusually expensive cases?", "Juda qimmat holatlar qayerda köp?", "Где больше необычно дорогих случаев?"],
+  workExperience: ["Work experience", "Iş tajribasi", "Опыт работы"],
+  job1d: ["January 2024 – July 2024", "Yanvar 2024 – Iyul 2024", "Январь 2024 – июль 2024"],
+  job1t: ["Intern", "Amaliyotçi", "Стажёр"],
+  job1c: ["Ipoteka Bank", "Ipoteka bank", "Ипотека-банк"],
+  job2d: ["July 2025 – July 2026", "Iyul 2025 – Iyul 2026", "Июль 2025 – июль 2026"],
+  job2t: ["Data Engineer (evening shift)", "Data Engineer (keçki smena)", "Data Engineer (вечерняя смена)"],
+  job2c: ["Data Smart Solutions · US projects", "Data Smart Solutions · AQŞ loyihalari", "Data Smart Solutions · проекты из США"],
+  job3d: ["October 2025 – August 2026", "Oktyabr 2025 – Avgust 2026", "Октябрь 2025 – август 2026"],
+  job4d: ["June 2026 – present", "Iyun 2026 – hozir", "Июнь 2026 – наст. время"],
+  job1_1: ["Monitored the bank's routers and switches and configured additional network protocols on them.", "Bankning router va switchlarini monitoring qildim hamda ularga qöşimça tarmoq protokollarini sozladim.", "Вёл мониторинг маршрутизаторов и коммутаторов банка и настраивал на них дополнительные сетевые протоколы."],
+  job1_2: ["Re-installed and restored Active Directory and DNS services.", "Active Directory va DNS xizmatlarini qayta örnatib, işga tuşirdim.", "Переустанавливал и восстанавливал службы Active Directory и DNS."],
+  job1_3: ["Set up remote access to the servers so that staff could work with them without being on site.", "Xodimlar serverlar bilan masofadan işlay olişi uçun masofaviy ulanişni taʼminladim.", "Настраивал удалённый доступ к серверам, чтобы сотрудники могли работать с ними не находясь на месте."],
+  job1_4: ["Stored data on the server and re-analyzed it when needed.", "Serverda maʼlumotlarni saqlaş va ularni qayta tahlil qiliş bilan şuğullandim.", "Занимался хранением данных на сервере и их повторным анализом."],
+  job2_1: ["Built and maintained data pipelines for US-based teams using Snowflake, dbt and Azure Cloud.", "AQŞdagi jamoalar uçun Snowflake, dbt va Azure Cloud asosida maʼlumot pipelineʼlarini qurdim va qöllab-quvvatladim.", "Строил и поддерживал пайплайны данных для команд из США на Snowflake, dbt и Azure Cloud."],
+  job2_2: ["Optimized ETL workflows and improved overall pipeline performance.", "ETL jarayonlarini optimallaştirib, pipelineʼlarning umumiy işlaş tezligi va samaradorligini oşirdim.", "Оптимизировал ETL-процессы и повысил общую производительность пайплайнов."],
+  job2_3: ["Automated data quality checks so that errors are caught before the data reaches reports.", "Xatolar hisobotlarga yetib borguniça aniqlanişi uçun maʼlumot sifati tekşiruvlarini avtomatlaştirdim.", "Автоматизировал проверки качества, чтобы ошибки выявлялись до того, как данные попадут в отчёты."],
+  job2_4: ["Worked with distributed data sources, ensured reliable data delivery and supported analytics systems.", "Turli joylaşgan maʼlumot manbalari bilan işladim, maʼlumot öz vaqtida va işonçli yetkazilişini hamda analitika tizimlari işini taʼminladim.", "Работал с распределёнными источниками, обеспечивал надёжную доставку данных и поддерживал аналитические системы."],
+  job3_1: ["Responsible for marketing analytics and business intelligence.", "Marketing analitikasi va biznes tahlil (BI) yönalişida işladim.", "Отвечал за маркетинговую аналитику и бизнес-аналитику (BI)."],
+  job3_2: ["Designed and developed interactive Power BI dashboards to track marketing KPIs.", "Marketing körsatkiçlarini (KPI) kuzatiş uçun interaktiv Power BI dashboardlar loyihalab, işlab çiqdim.", "Спроектировал и разработал интерактивные дашборды Power BI для отслеживания маркетинговых KPI."],
+  job3_3: ["Built advanced Excel models to measure campaign performance.", "Reklama kampaniyalari samaradorligini ölçaş uçun murakkab Excel modellarini qurdim.", "Создал продвинутые модели Excel для оценки эффективности кампаний."],
+  job3_4: ["Tracked customer acquisition metrics to show which activities bring in new clients.", "Qaysi faoliyat yangi mijoz olib kelayotganini körsatiş uçun mijoz jalb qiliş körsatkiçlarini kuzatib bordim.", "Отслеживал метрики привлечения клиентов, показывая, какие действия приносят новых заказчиков."],
+  job4_1: ["Build and maintain automated ETL pipelines into the Data Warehouse using SQL and Linux scripting.", "SQL va Linux skriptlari yordamida Data Warehouseʼga avtomatlaştirilgan ETL pipelineʼlar quraman va ularni qöllab-quvvatlayman.", "Строю и поддерживаю автоматизированные ETL-пайплайны в хранилище данных на SQL и Linux-скриптах."],
+  job4_2: ["Prepare and format data for IATA.", "IATA uçun maʼlumotlarni tayyorlayman va kerakli formatga keltiraman.", "Готовлю и форматирую данные для IATA."],
+  job4_3: ["Clean data in PostgreSQL and work with data models.", "PostgreSQLʼda maʼlumotlarni tozalayman (data cleaning) va maʼlumot modellari bilan işlayman.", "Очищаю данные в PostgreSQL и работаю с моделями данных."],
+  job4_4: ["Create dashboards in Apache Superset and Power BI for key business metrics.", "Asosiy biznes körsatkiçlari uçun Apache Superset va Power BIʼda dashboardlar yarataman.", "Создаю дашборды в Apache Superset и Power BI по ключевым бизнес-показателям."],
+  job4_5: ["Optimize daily workflows and automate repetitive manual work.", "Kundalik iş jarayonlarini optimallaştiraman va takrorlanadigan qöl mehnatini avtomatlaştiraman.", "Оптимизирую ежедневные процессы и автоматизирую повторяющуюся ручную работу."],
+  university: ["Tashkent University of Information Technologies", "Toşkent axborot texnologiyalari universiteti", "Ташкентский университет информационных технологий"],
+  degree: ["Bachelor's degree, mobile systems · GPA 4.2 / 5.0", "Bakalavr, mobil tizimlar · GPA 4.2 / 5.0", "Бакалавр, мобильные системы · GPA 4.2 / 5.0"],
+  eduDate: ["September 2022 – June 2026", "Sentyabr 2022 – Iyun 2026", "Сентябрь 2022 – июнь 2026"],
+  military: ["Military Institute of Information and Communication Technologies and Signals",
+    "Axborot-kommunikatsiya texnologiyalari va aloqa harbiy instituti",
+    "Военный институт информационно-коммуникационных технологий и связи"],
+  militaryText: ["Reserve lieutenant · Faculty for training reserve officers", "Zaxiradagi leytenant · Zaxiradagi ofitserlarni tayyorlaş fakulteti", "Лейтенант запаса · Факультет подготовки офицеров запаса"],
+  militaryDate: ["2024 – 2025", "2024 – 2025-yillar", "2024 – 2025 гг."],
+  course: ["“Mirzo Ulugbek Vorislari” program", "“Mirzo Uluğbek vorislari” öquv kursi", "Курс «Мирзо Улугбек ворислари»"],
+  courseText: ["Data Science course participant", "Data Science öquv kursi tinglovçisi", "Слушатель курса Data Science"],
+  courseDate: ["October 2024 – July 2025", "Oktyabr 2024 – Iyul 2025", "Октябрь 2024 – июль 2025"],
+  contactTitle: ["Let's work together", "Keling, birga işlaymiz", "Давайте работать вместе"],
+  contactText: ["Write to me about job offers and collaboration.", "Iş takliflari va hamkorlik uçun yozing.", "Пишите по поводу вакансий и сотрудничества."],
+  phone: ["Phone", "Telefon", "Телефон"],
+  close: ["Close", "Yopiş", "Закрыть"]
+};
+const LANGS = ["en", "uz", "ru"];
+let lang = "en";
+try { lang = LANGS.includes(localStorage.getItem("lang")) ? localStorage.getItem("lang") : "en"; } catch (e) {}
+
+function setLanguage(next) {
+  lang = next;
+  const i = LANGS.indexOf(lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = TEXT[el.dataset.i18n][i]);
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLanguage(b.dataset.lang)));
+setLanguage(lang);
+
+// Menyu: aylantirilganda fon va hozirgi bo'lim
+const nav = document.getElementById("nav");
+const links = [...document.querySelectorAll(".menu a")];
+function onScroll() {
+  nav.classList.toggle("scrolled", scrollY > 20);
+  let current = "";
+  document.querySelectorAll("section[id]").forEach(s => { if (s.getBoundingClientRect().top < 180) current = "#" + s.id; });
+  links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === current));
+}
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Dashboard oynasi
+const DASHBOARDS = { health: "dashboards/health.html", uefa: "dashboards/uefa.html", sql: "dashboards/sql.html", bot: "dashboards/telegram-bot.html" };
+const viewer = document.getElementById("viewer");
+const frame = document.getElementById("viewer-frame");
+document.querySelectorAll("[data-dashboard]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById("viewer-title").textContent = button.closest(".info").querySelector("h3").textContent;
+    frame.src = DASHBOARDS[button.dataset.dashboard] + "?lang=" + lang;
+    viewer.showModal();
+  });
+});
+document.getElementById("viewer-close").addEventListener("click", () => viewer.close());
+viewer.addEventListener("close", () => { frame.src = "about:blank"; });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SQL Analysis</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0f1d; color: #e6ecf7; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #stage { position: absolute; width: 1280px; height: 720px; transform-origin: 0 0; display: grid; grid-template-columns: 320px 1fr; gap: 14px; padding: 16px; }
+  aside { display: flex; flex-direction: column; gap: 8px; }
+  h1 { font-size: 20px; }
+  .muted { color: #8b9bbd; font-size: 12.5px; }
+  aside button { text-align: left; background: #111a30; border: 1px solid #1f2c4a; border-radius: 11px; color: #dbe5f8; font: inherit; font-size: 13px; padding: 10px 14px; cursor: pointer; }
+  aside button small { display: block; color: #6ea8ff; font-family: Consolas, monospace; margin-top: 3px; }
+  aside button:hover { border-color: #3b82f6; }
+  aside button[aria-pressed="true"] { background: #1b3160; border-color: #3b82f6; }
+  aside a { margin-top: auto; display: block; text-align: center; padding: 10px; border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; }
+  section { display: grid; grid-template-rows: 370px 1fr; gap: 12px; height: 688px; min-width: 0; }
+  .panel { background: #111a30; border: 1px solid #1f2c4a; border-radius: 12px; overflow: auto; scrollbar-width: thin; scrollbar-color: #2a3a5f transparent; }
+  pre { padding: 14px 20px; font: 12.6px/1.45 Consolas, monospace; color: #d6e2fb; }
+  .kw { color: #7cb7ff; font-weight: 700; } .fn { color: #c4a1ff; } .str { color: #7ee2a8; } .num { color: #f5b95c; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { position: sticky; top: 0; background: #16223e; text-align: left; padding: 8px 16px; font: 700 12px Consolas, monospace; color: #9fb3dc; }
+  td { padding: 5px 16px; border-top: 1px solid #1f2c4a; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside>
+    <div><h1 id="title"></h1><p class="muted" id="sub"></p></div>
+    <div id="list" style="display:contents"></div>
+    <a id="file" href="queries.sql" target="_blank">queries.sql</a>
+  </aside>
+  <section>
+    <div class="panel"><pre id="code"></pre></div>
+    <div class="panel" id="result"></div>
+  </section>
+</div>
+<script src="sql-data.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang") || "en";
+const L = Math.max(0, ["en", "uz", "ru"].indexOf(lang));
+document.documentElement.lang = lang;
+document.getElementById("title").textContent = ["SQL analysis", "SQL tahlil", "SQL-анализ"][L];
+document.getElementById("sub").textContent = [
+  `${SQL.rows.toLocaleString("en-US")} hospital records · real query results`,
+  `${SQL.rows.toLocaleString("en-US")} ta şifoxona yozuvi · soʻrovlarning haqiqiy natijalari`,
+  `${SQL.rows.toLocaleString("en-US")} записей о пациентах · реальные результаты запросов`][L].replace("soʻrovlarning", "sörovlarning");
+
+const escapeHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function paint(sql) {
+  return escapeHtml(sql).replace(/('[^']*')|\b(WITH|AS|SELECT|FROM|WHERE|GROUP BY|ORDER BY|PARTITION BY|OVER|CASE|WHEN|THEN|ELSE|END|JOIN|ON|AND|DESC)\b|\b(COUNT|SUM|AVG|ROUND|LAG|RANK)\b|\b(\d+(?:\.\d+)?)\b/g,
+    (m, str, kw, fn, num) => `<span class="${str ? "str" : kw ? "kw" : fn ? "fn" : "num"}">${m}</span>`);
+}
+const PLAIN = ["year", "month", "place"]; // bu ustunlarda minglik ajratgich kerak emas
+function show(i) {
+  const q = SQL.queries[i];
+  document.querySelectorAll("#list button").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  document.getElementById("code").innerHTML = paint(q.sql);
+  const numeric = q.cols.map((_, c) => q.rows.some(r => typeof r[c] === "number"));
+  const cell = (v, c) => v === null ? "—" : typeof v === "number" && !PLAIN.includes(q.cols[c]) ? v.toLocaleString("en-US") : escapeHtml(String(v));
+  document.getElementById("result").innerHTML = `<table><tr>${q.cols.map((c, n) => `<th class="${numeric[n] ? "n" : ""}">${c}</th>`).join("")}</tr>
+    ${q.rows.map(r => `<tr>${r.map((v, c) => `<td class="${numeric[c] ? "n" : ""}">${cell(v, c)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+SQL.queries.forEach((q, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = `${escapeHtml(q.title[L])}<small>${escapeHtml(q.tech)}</small>`;
+  b.onclick = () => show(i);
+  document.getElementById("list").append(b);
+});
+show(Math.min(SQL.queries.length - 1, Math.max(0, Number(params.get("page") || 1) - 1)));
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  const stage = document.getElementById("stage");
+  stage.style.transform = `scale(${k})`;
+  stage.style.left = (innerWidth - 1280 * k) / 2 + "px";
+  stage.style.top = (innerHeight - 720 * k) / 2 + "px";
+}
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

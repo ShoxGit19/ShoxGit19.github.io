@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UEFA Champions League Analytics</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #050c2c; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #stage { position: absolute; width: 1280px; height: 720px; transform-origin: 0 0; background: url(uefa-bg.jpg) center / cover; }
+  header { height: 62px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: rgba(5,12,44,.85); border-bottom: 1px solid #2746a8; }
+  header img { height: 44px; border-radius: 6px; }
+  nav { display: flex; gap: 3px; padding: 3px; background: #0b1750; border-radius: 10px; }
+  button, select { font: inherit; color: inherit; cursor: pointer; }
+  button { background: none; border: 0; }
+  nav button { padding: 6px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #aab9ee; white-space: nowrap; }
+  nav button.on, .rounds button.on { background: linear-gradient(90deg, #2563eb, #7c3aed); color: #fff; }
+  nav button:hover:not(.on), .rounds button:hover:not(.on) { background: #172a7a; }
+  .filters { margin-left: auto; display: flex; gap: 8px; }
+  select { background: #0d1b5e; border: 1px solid #2746a8; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  main { height: 658px; padding: 10px 12px; display: grid; gap: 10px; }
+  .box { background: linear-gradient(145deg, rgba(13,27,94,.93), rgba(7,19,61,.93)); border: 1px solid #2746a8; border-radius: 12px; padding: 10px 12px; min-width: 0; min-height: 0; overflow: hidden; }
+  h3 { font-size: 13px; text-align: center; letter-spacing: .6px; text-transform: uppercase; margin-bottom: 8px; }
+  .muted { color: #94a3b8; font-size: 11px; }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.15; }
+  .up { color: #24d9a1; } .down { color: #ff6575; }
+
+  .row { display: grid; align-items: center; gap: 8px; font-size: 13px; }
+  .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .row .n { text-align: right; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .track { height: 11px; background: #111f59; border-radius: 6px; overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #20d5ff, #3b82f6, #7c3aed); }
+
+  /* Overview */
+  .overview { grid-template-columns: 330px 1fr 330px; grid-template-rows: 390px 1fr; }
+  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; }
+  .person { text-align: center; padding: 6px; }
+  .person img { width: 100%; height: 118px; object-fit: contain; }
+  .person b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .final { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .final .score { font-size: 22px; font-weight: 700; }
+  .final img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 8px; }
+  .champ { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
+  .champ img { height: 120px; max-width: 90%; object-fit: contain; }
+  .pair { display: flex; gap: 34px; justify-content: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { color: #94a3b8; font-size: 10px; text-transform: uppercase; text-align: left; padding: 2px 6px; border-bottom: 1px solid #2746a8; }
+  td { padding: 2.5px 6px; border-bottom: 1px solid rgba(39,70,168,.4); white-space: nowrap; }
+  tr.sel td { background: rgba(59,130,246,.35); }
+  .scroll { overflow: auto; height: 100%; scrollbar-width: thin; scrollbar-color: #2746a8 transparent; }
+  .ballon { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .ballon img { height: 190px; max-width: 150px; object-fit: contain; }
+
+  /* Records */
+  .records { grid-template-columns: 1fr 1fr; grid-template-rows: 305px 1fr; }
+
+  /* Matchday */
+  .matchday { grid-template-columns: 400px 1fr 250px; grid-template-rows: 34px 1fr; }
+  .rounds { grid-column: 1 / -1; display: flex; gap: 5px; align-items: center; }
+  .rounds button { background: #0d1b5e; border: 1px solid #2746a8; border-radius: 7px; padding: 4px 13px; font-size: 12.5px; font-weight: 600; }
+  .rounds span { margin-left: auto; font-size: 13px; color: #c7d2fe; }
+  .match { display: grid; grid-template-columns: minmax(0, 1fr) 22px 52px 22px minmax(0, 1fr); gap: 6px; align-items: center; width: 100%; padding: 6px 4px; font-size: 12.5px; border-bottom: 1px solid rgba(39,70,168,.5); border-radius: 6px; }
+  .match:hover, .match.on { background: rgba(59,130,246,.3); }
+  .match span:first-child { text-align: right; } .match span:last-child { text-align: left; }
+  .match span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .match b { white-space: nowrap; }
+  .logo { width: 22px; height: 22px; object-fit: contain; }
+  .detail { display: flex; flex-direction: column; text-align: center; }
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px 0 10px; }
+  .versus img { height: 84px; max-width: 100px; object-fit: contain; }
+  .versus b { display: block; font-size: 15px; }
+  .goal { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; text-align: left; padding: 5px 8px; border-left: 3px solid #20d5ff; background: rgba(17,31,89,.8); border-radius: 5px; margin-bottom: 5px; font-size: 13px; }
+  .goal.away { border-left-color: #e879f9; }
+  .vbars { display: flex; align-items: flex-end; gap: 5px; height: 170px; }
+  .vbars div { flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; font-size: 10px; }
+  .vbars i { display: block; border-radius: 4px 4px 0 0; background: #00bfff; }
+  .club { text-align: center; margin-top: 14px; padding: 10px; border: 1px solid #2746a8; border-radius: 10px; }
+  .club img { height: 56px; max-width: 80px; object-fit: contain; }
+
+  /* Team rank timeline */
+  .timeline { grid-template-rows: 30px 1fr; gap: 6px; }
+  .tl-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c7d2fe; }
+  .tl-bar b { color: #fff; margin-right: auto; letter-spacing: .5px; }
+  .tl-bar button { background: #0d1b5e; border: 1px solid #2746a8; border-radius: 7px; padding: 4px 14px; font-size: 12.5px; font-weight: 600; color: #fff; }
+  .tl-bar button:hover { background: #2563eb; }
+  .tl-scroll { overflow: auto; background: #07143a; border: 1px solid #2746a8; border-radius: 12px; min-height: 0; scrollbar-width: thin; scrollbar-color: #2746a8 transparent; }
+  .tl-body { display: flex; align-items: flex-start; }
+  .tl-legend { width: 215px; flex: 0 0 215px; padding-top: 26px; }
+  .tl-team { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid rgba(55,92,175,.18); white-space: nowrap; font-size: 11.5px; font-weight: 600; }
+  .tl-team .no { width: 19px; text-align: center; color: #afc8ff; }
+  .tl-team img { width: 22px; height: 22px; object-fit: contain; }
+  .tl-team i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
+  .tl-team .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .tl-team .titles { color: #afc8ff; font-size: 10px; }
+
+  /* Goals */
+  .goals { grid-template-columns: 1fr 440px; grid-template-rows: 178px 1fr; }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .type { display: flex; justify-content: space-between; align-items: center; }
+  .type .delta { text-align: right; font-weight: 700; font-size: 15px; }
+  .early { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .duration { display: flex; align-items: flex-end; gap: 8px; height: 360px; }
+  .duration > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; font-size: 11px; }
+  .duration .cols { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+  .duration .cols span { width: 21px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; font-size: 10px; }
+  .duration .cols i { display: block; border-radius: 4px 4px 0 0; }
+  .standings td { padding: 0 6px; font-size: 11.5px; height: 18.6px; line-height: 1; }
+  .standings img { width: 17px; height: 17px; object-fit: contain; vertical-align: middle; }
+
+  /* Final lineups */
+  .pitch { position: relative; background: url(uefa-pitch.png) center / 100% 100%; border-radius: 12px; }
+  .player { position: absolute; width: 112px; transform: translate(-50%, -50%); text-align: center; }
+  .player img { width: 58px; height: 58px; object-fit: cover; object-position: top; border-radius: 50%; border: 2px solid #fff; background: #0d1b5e; }
+  .player span { display: block; font-size: 11px; font-weight: 700; background: rgba(5,12,44,.88); border-radius: 5px; padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side { position: absolute; bottom: 8px; transform: translateX(-50%); text-align: center; background: rgba(5,12,44,.88); border-radius: 10px; padding: 8px 12px; width: 108px; font-size: 11px; }
+  .side img { height: 28px; max-width: 60px; object-fit: contain; }
+
+  /* Bracket */
+  .bracket { display: grid; grid-template-columns: repeat(9, 1fr); gap: 7px; height: 100%; }
+  .col { display: flex; flex-direction: column; justify-content: space-around; min-height: 0; }
+  .col h3 { font-size: 10px; margin: 0; color: #94a3b8; }
+  .team { background: rgba(13,27,94,.92); border: 1px solid #2746a8; border-radius: 9px; text-align: center; padding: 4px; }
+  .team img { height: 30px; max-width: 44px; object-fit: contain; }
+  .team span { display: block; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team.winner { border: 2px solid #ffd34d; padding: 12px 4px; box-shadow: 0 0 24px rgba(255,211,77,.45); }
+  .team.winner img { height: 70px; max-width: 100px; }
+
+  /* Rankings */
+  .rankings { grid-template-columns: 1fr 1fr; }
+  .rank { grid-template-columns: 20px 30px 170px 1fr 34px; height: 38px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; background: #172a7a; display: grid; place-items: center; font-weight: 700; }
+  #error { position: fixed; inset: 0; display: grid; place-items: center; }
+  html[lang=ru] nav button, html[lang=uz] nav button { padding: 6px 7px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <img src="uefa-logo.webp" alt="UEFA Champions League">
+    <nav id="tabs"></nav>
+    <div class="filters" id="filters"></div>
+  </header>
+  <main id="page"></main>
+</div>
+
+<script src="uefa-data.js"></script>
+<script>
+const PAGES = ["Overview", "Records", "Matchday Center", "Team Timeline", "Goals Analysis", "Final Lineups", "Knockout Bracket", "Player Rankings"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const img = (url, cls = "") => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : "";
+
+const matches = UCL.matches.map(r => ({ id: r[0], season: r[1], date: r[2], stage: r[3], home: r[4], away: r[5], hs: r[6], as: r[7], hp: r[8], ap: r[9], stadium: r[10], att: r[11], all: r[12] }));
+const goals = UCL.goals.map(r => ({ match: r[0], season: r[1], player: r[2], assist: r[3], minute: r[4], type: r[5] || "" }));
+const matchById = new Map(matches.map(m => [m.id, m]));
+const seasons = [...new Set(matches.map(m => m.season))].sort().reverse();
+const finished = [...UCL.seasonInfo].filter(s => s.CHAMPION_NAME).map(s => s.SEASON).sort().reverse();
+const team = id => { const t = UCL.teams[id] || []; return { name: t[0] || "-", country: t[1], logo: t[2] }; };
+const player = id => { const p = UCL.players[id] || []; return { name: p[0], photo: p[1] }; };
+const teamByName = new Map(Object.values(UCL.teams).map(t => [t[0], t]));
+const prevSeason = s => seasons[seasons.indexOf(s) + 1];
+const stages = [...new Set(matches.map(m => m.stage))];
+
+const state = { page: 0, season: finished[0], stage: "", round: 1, match: null };
+
+function topBy(list, key, limit) {
+  const count = new Map();
+  list.forEach(x => { const k = key(x); if (k != null && k !== "") count.set(k, (count.get(k) || 0) + 1); });
+  return [...count].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, limit);
+}
+function bars(title, rows, columns = "160px 1fr 34px", height = 20) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="box"><h3>${title}</h3>` + (rows.length ? rows.map(([name, v]) =>
+    `<div class="row" style="grid-template-columns:${columns};height:${height}px"><div class="name" title="${esc(name)}">${esc(name)}</div><div class="track"><i style="width:${v / max * 100}%"></i></div><div class="n">${v}</div></div>`).join("") : '<p class="muted">No data</p>') + "</div>";
+}
+function change(now, before) {
+  if (before == null) return '<span class="muted">No previous season</span>';
+  const d = Math.round((now - before) * 100) / 100;
+  return `<span class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲ +" + d : d < 0 ? "▼ " + d : "▬ 0"}</span>`;
+}
+function filtered(list) {
+  return list.filter(x => {
+    const m = x.match ? matchById.get(x.match) : x;
+    return (!state.season || x.season === state.season) && (!state.stage || (m && m.stage === state.stage));
+  });
+}
+
+// ---------- 1. Overview ----------
+function overview() {
+  const s = UCL.seasonInfo.find(x => x.SEASON === state.season) || {};
+  const person = (label, name, photo, extra) => `<div class="box person">${img(photo)}<b>${esc(name || "-")}</b><span class="muted">${label}${extra != null ? " · " + extra : ""}</span></div>`;
+  const stats = season => {
+    const ms = matches.filter(m => m.season === season && m.all != null);
+    const g = ms.reduce((a, m) => a + m.all, 0);
+    return { matches: ms.length, goals: g, gpm: ms.length ? g / ms.length : 0 };
+  };
+  const now = stats(state.season), prev = prevSeason(state.season), before = prev ? stats(prev) : null;
+  const table = [...UCL.seasonInfo].sort((a, b) => b.SEASON.localeCompare(a.SEASON)).map(x =>
+    `<tr class="${x.SEASON === state.season ? "sel" : ""}"><td>${x.SEASON}</td><td><b>${esc(x.CHAMPION_NAME || "In progress")}</b></td><td>${esc(x.FINAL_RESULT || "-")}</td></tr>`).join("");
+  return `
+    <div class="people">
+      ${person("Manager", s.MANAGER_NAME, s.MANAGER_PHOTO)}
+      ${person("Top scorer", s.SCORER_NAME, s.SCORER_PHOTO, s.SCORER_COUNT != null ? s.SCORER_COUNT + " goals" : null)}
+      ${person("Top assist", s.ASSIST_NAME, s.ASSIST_PHOTO, s.ASSIST_COUNT != null ? s.ASSIST_COUNT + " assists" : null)}
+      ${person("Goalkeeper", s.GOALKEEPER_NAME, s.GOALKEEPER_PHOTO, s.GOALKEEPER_SAVE_COUNT != null ? s.GOALKEEPER_SAVE_COUNT + " saves" : null)}
+    </div>
+    <div class="box final"><div class="muted">FINAL · ${esc(s.FINAL_STADIUM || "")}</div><div class="score">${esc(s.FINAL_RESULT || "Season in progress")}</div>${img(s.FINAL_PHOTO)}</div>
+    <div class="box champ">
+      <div class="pair">
+        <div><div class="big">${now.goals}</div><div class="muted">Total goals</div>${change(now.goals, before && before.goals)}</div>
+        <div><div class="big">${now.gpm.toFixed(2)}</div><div class="muted">Goals per match</div>${change(now.gpm, before && before.gpm)}</div>
+      </div>
+      <div class="muted">${prev ? "compared with " + prev : ""}</div>
+      ${img(s.CHAMPION_LOGO)}
+      <div><div style="font-size:21px;font-weight:700">${esc(s.CHAMPION_NAME || "-")}</div>
+      <div class="muted">${[s.CHAMPION_STADIUM, s.CHAMPION_CITY, s.CHAMPION_COUNTRY].filter(Boolean).map(esc).join(" · ")}</div></div>
+      <div><span class="big" style="color:#ffd34d">${s.UCL_TITLES ?? "-"}</span> <span class="muted">UCL titles</span></div>
+    </div>
+    <div class="box" style="grid-column:span 2"><div class="scroll"><table><tr><th>Season</th><th>Champion</th><th>Final</th></tr>${table}</table></div></div>
+    <div class="box ballon"><div><h3>Ballon d'Or</h3><div style="font-size:18px;font-weight:700">${esc(s.BALLONDOR_NAME || "-")}</div><div class="muted">${s.BALLONDOR_COUNT ? "Ballon d'Or count: " + s.BALLONDOR_COUNT : ""}</div></div>${img(s.BALLONDOR_PHOTO)}</div>`;
+}
+
+// ---------- 2. Records ----------
+function records() {
+  const countries = topBy(UCL.winners, w => (teamByName.get(w[1]) || UCL.teams[w[2]] || [])[1], 10);
+  const clubs = topBy(UCL.winners, w => w[1], 13);
+  const g = filtered(goals);
+  const label = state.season || "all seasons";
+  return bars("Champion countries · titles", countries, "150px 1fr 34px", 24)
+    + bars("Top clubs · UCL titles", clubs, "160px 1fr 34px", 19.5)
+    + bars("Top assists · " + label, topBy(g, x => player(x.assist).name, 11), "170px 1fr 34px", 25)
+    + bars("Top goals · " + label, topBy(g.filter(x => x.type.toLowerCase() !== "own goal"), x => player(x.player).name, 11), "170px 1fr 34px", 25);
+}
+
+// ---------- 3. Matchday center ----------
+function leagueGames(season) {
+  return matches.filter(m => m.season === season && m.stage === "League phase" && m.date).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}
+function matchday() {
+  const games = leagueGames(state.season);
+  const day = d => Math.floor(Date.parse(d.slice(0, 10)) / 864e5);
+  const days = [...new Set(games.map(m => day(m.date)))];
+  const starts = days.filter(d => !days.some(x => x < d && x >= d - 3));
+  state.round = Math.min(Math.max(1, state.round), starts.length || 1);
+  const from = starts[state.round - 1], to = starts[state.round] ?? Infinity;
+  const list = games.filter(m => day(m.date) >= from && day(m.date) < to);
+  const sel = list.find(m => m.id === state.match) || list[0];
+  const total = list.reduce((a, m) => a + (m.hs || 0) + (m.as || 0), 0);
+  const att = list.reduce((a, m) => a + (m.att || 0), 0);
+
+  let detail = '<p class="muted">No matches</p>';
+  if (sel) {
+    const h = team(sel.home), a = team(sel.away);
+    const events = goals.filter(x => x.match === sel.id).sort((x, y) => x.minute - y.minute);
+    detail = `<div class="muted">${esc(sel.date)} · ${esc(sel.stadium)}${sel.att ? " · " + sel.att.toLocaleString("en-US") + " fans" : ""}</div>
+      <div class="versus"><div>${img(h.logo)}<b>${esc(h.name)}</b></div><div class="big" style="font-size:40px">${sel.hs ?? "-"} : ${sel.as ?? "-"}</div><div>${img(a.logo)}<b>${esc(a.name)}</b></div></div>
+      <h3>Goals</h3><div class="scroll" style="flex:1;min-height:0">` + (events.length ? events.map(e =>
+        `<div class="goal"><b>${e.minute}'</b><span><b>${esc(player(e.player).name || "-")}</b>${player(e.assist).name ? ' <span class="muted">assist: ' + esc(player(e.assist).name) + "</span>" : ""}</span><span class="muted">${esc(e.type)}</span></div>`).join("") : '<p class="muted">No goal details</p>') + "</div>";
+  }
+
+  // Har bir turdagi gollar
+  const played = games.filter(m => m.hs != null && m.as != null);
+  const nth = new Map(), rounds = Array(8).fill(0), clubs = new Map();
+  played.forEach(m => {
+    const n = (nth.get(m.home) || 0) + 1;
+    nth.set(m.home, n); nth.set(m.away, (nth.get(m.away) || 0) + 1);
+    if (n <= 8) rounds[n - 1] += m.hs + m.as;
+    [[m.home, m.hs, m.as], [m.away, m.as, m.hs]].forEach(([id, f, ag]) => { const c = clubs.get(id) || { id, f: 0, a: 0 }; c.f += f; c.a += ag; clubs.set(id, c); });
+  });
+  const active = rounds.filter(v => v), max = Math.max(1, ...active), min = Math.min(...active);
+  const sorted = [...clubs.values()].sort((x, y) => y.f - x.f || (y.f - y.a) - (x.f - x.a));
+  const club = (title, c) => c ? `<div class="club"><div class="muted">${title}</div>${img(team(c.id).logo)}<div><b>${esc(team(c.id).name)}</b></div><div class="big">${c.f}</div></div>` : "";
+
+  return `<div class="rounds">${starts.map((_, i) => `<button data-round="${i + 1}" class="${i + 1 === state.round ? "on" : ""}">MD${i + 1}</button>`).join("")}
+      <span>${list.length} matches · ${total} goals · ${list.length ? (total / list.length).toFixed(2) : 0} per match${att ? " · " + att.toLocaleString("en-US") + " fans" : ""}</span></div>
+    <div class="box"><div class="scroll">${list.map(m => `<button class="match ${m === sel ? "on" : ""}" data-match="${m.id}"><span>${esc(team(m.home).name)}</span>${img(team(m.home).logo, "logo")}<b>${m.hs ?? "-"} : ${m.as ?? "-"}</b>${img(team(m.away).logo, "logo")}<span>${esc(team(m.away).name)}</span></button>`).join("")}</div></div>
+    <div class="box detail">${detail}</div>
+    <div class="box"><h3>Goal explosion</h3><div class="vbars">${rounds.map((v, i) => `<div><b>${v || ""}</b><i style="height:${v / max * 130}px;background:${max > min && v === max ? "#ff405b" : max > min && v === min ? "#ffd34d" : "#00bfff"}"></i><span class="muted">R${i + 1}</span></div>`).join("")}</div>
+      ${club("Most goals", sorted[0])}${club("Fewest goals", sorted[sorted.length - 1])}</div>`;
+}
+
+// ---------- Team rank timeline (DAX: Team_Rank_Timeline_HTML) ----------
+const CLUB_COLORS = [["real madrid", "#F4D36B"], ["barcelona", "#C13B91"], ["bayern", "#F33F58"], ["manchester city", "#69C9F5"], ["manchester united", "#FF5656"], ["liverpool", "#E84B55"], ["arsenal", "#FA6470"], ["chelsea", "#377CFF"], ["paris saint-germain", "#E45888"], ["inter", "#369EFF"], ["ac milan", "#E94049"], ["dortmund", "#FFE34B"], ["sporting", "#42DB91"], ["atletico", "#F46777"], ["atlético", "#F46777"], ["juventus", "#DDE4F3"], ["porto", "#5797FF"], ["benfica", "#FF6C6C"], ["psv", "#FF8E72"], ["feyenoord", "#FFB18D"], ["aston villa", "#C17BD1"], ["leipzig", "#F3698C"], ["leverkusen", "#E9696C"], ["celtic", "#5AD899"], ["club brugge", "#4489F4"]];
+function timeline() {
+  const fixtures = matches.filter(m => m.season === state.season && m.stage === "League phase" && m.home && m.away);
+  const played = fixtures.filter(m => m.hs != null && m.as != null && m.date).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const ids = [...new Set(fixtures.flatMap(m => [m.home, m.away]))];
+  const titles = id => { const n = team(id).name.trim().toLowerCase(); return UCL.winners.filter(w => String(w[1]).trim().toLowerCase() === n).length; };
+  const clubs = ids.map(id => ({ id, titles: titles(id), games: played.filter(m => m.home === id || m.away === id), history: [] }));
+  const lastRound = Math.min(8, Math.max(0, ...clubs.map(c => c.games.length)));
+  if (!lastRound) return '<div class="box"><h3>League phase matches not found</h3></div>';
+
+  // START: tartib titullar soni bo'yicha
+  clubs.sort((a, b) => b.titles - a.titles || a.id.localeCompare(b.id));
+  clubs.forEach((c, i) => {
+    const n = team(c.id).name.toLowerCase();
+    c.color = (CLUB_COLORS.find(x => n.includes(x[0])) || [])[1] || `hsl(${(i * 137) % 360},85%,67%)`;
+    c.history = [{ rank: i + 1, pts: 0, gf: 0, ga: 0 }];
+  });
+  for (let r = 1; r <= 8; r++) {
+    const table = clubs.map(c => {
+      const t = { c, pts: 0, gf: 0, ga: 0 };
+      c.games.slice(0, r).forEach(m => {
+        const home = m.home === c.id;
+        t.pts += (home ? m.hp : m.ap) || 0; t.gf += home ? m.hs : m.as; t.ga += home ? m.as : m.hs;
+      });
+      return t;
+    }).sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.c.id.localeCompare(b.c.id));
+    table.forEach((t, i) => { if (r <= t.c.games.length) t.c.history[r] = { rank: i + 1, pts: t.pts, gf: t.gf, ga: t.ga }; });
+  }
+
+  const stepX = 105, startX = 35, startY = 42, rowStep = 32, dur = 1.4;
+  const width = startX + 8 * stepX + 135, height = startY + clubs.length * rowStep;
+  const X = r => startX + r * stepX, Y = rank => startY + (rank - 1) * rowStep;
+  let grid = clubs.map((_, i) => `<line x1="15" y1="${Y(i + 1)}" x2="${width}" y2="${Y(i + 1)}" stroke="#19366B" stroke-width=".6" opacity=".55"/>`).join("");
+  for (let r = 0; r <= lastRound; r++) grid += `<line x1="${X(r)}" y1="22" x2="${X(r)}" y2="${Y(clubs.length)}" stroke="#25447D" stroke-width=".8" stroke-dasharray="3 5"/><text x="${X(r)}" y="16" text-anchor="middle" fill="#B5CDF7" font-size="11" font-weight="700">${r ? r : "START"}</text>`;
+
+  const lines = clubs.map(c => {
+    const last = Math.min(8, c.games.length);
+    const h = c.history.slice(0, last + 1);
+    const segments = h.slice(1).map((p, i) => `<path d="M ${X(i)} ${Y(h[i].rank)} L ${X(i + 1)} ${Y(p.rank)}" fill="none" stroke="${c.color}" stroke-width="2.3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"><animate attributeName="stroke-dashoffset" from="100" to="0" begin="${i * dur}s" dur="${dur}s" fill="freeze"/></path>`).join("");
+    const move = last ? `<animateTransform attributeName="transform" type="translate" values="${h.map((p, r) => X(r) + " " + Y(p.rank)).join(";")}" keyTimes="${h.map((_, r) => (r / last).toFixed(6)).join(";")}" dur="${last * dur}s" begin="0s" fill="freeze"/>` : "";
+    const stats = h.map((p, r) => `<g visibility="hidden"><set attributeName="visibility" to="visible" begin="${r * dur}s" ${r === last ? 'fill="freeze"' : `dur="${dur}s"`}/><rect x="17" y="-11" width="104" height="22" rx="5" fill="#102C69" stroke="${c.color}"/><text x="24" y="3" fill="#fff" font-size="10" font-weight="700">${p.pts} PTS</text><text x="70" y="3" fill="#00C8FF" font-size="10" font-weight="700">${p.gf} GF</text></g>`).join("");
+    const logo = team(c.id).logo ? `<image href="${esc(team(c.id).logo)}" x="-10" y="-10" width="20" height="20"/>` : `<circle r="6" fill="${c.color}"/>`;
+    return `<g><title>${esc(team(c.id).name)}</title>${segments}<g transform="translate(${X(0)} ${Y(c.history[0].rank)})">${move}<circle r="13" fill="#071B49" stroke="${c.color}" stroke-width="1.7"/>${logo}${stats}</g></g>`;
+  }).join("");
+
+  const legend = clubs.map((c, i) => `<div class="tl-team"><span class="no">${i + 1}</span>${img(team(c.id).logo)}<i style="background:${c.color}"></i><span class="name" title="${esc(team(c.id).name)}">${esc(team(c.id).name)}</span><span class="titles">${c.titles}</span></div>`).join("");
+
+  return `<div class="tl-bar"><b>LEAGUE PHASE TIMELINE · ${state.season} · ${lastRound} ROUNDS</b><span>Pastga aylantiring: ${clubs.length} ta jamoa</span><button data-play="0">↻ Qayta ko'rsatish</button><button data-play="end">⏭ Yakuniy jadval</button></div>
+    <div class="tl-scroll"><div class="tl-body"><div class="tl-legend">${legend}</div><svg id="race" width="${width}" height="${height}" style="display:block;flex:0 0 ${width}px">${grid}${lines}</svg></div></div>`;
+}
+
+// ---------- 4. Goals analysis ----------
+function goalsPage() {
+  const prev = prevSeason(state.season);
+  const cur = filtered(goals);
+  const old = prev ? goals.filter(x => x.season === prev && (!state.stage || matchById.get(x.match)?.stage === state.stage)) : null;
+  const count = (list, type) => list.filter(x => x.type.toLowerCase() === type.toLowerCase()).length;
+  const types = ["Right Foot", "Left Foot", "Header", "Penalty", "Own Goal", "Free Kick"].map(t => {
+    const n = count(cur, t);
+    return `<div class="box type"><div><div class="muted">${t.toUpperCase()}</div><div class="big">${n}</div></div><div class="delta">${change(n, old && count(old, t))}<div class="muted">${old ? prev + ": " + count(old, t) : ""}</div></div></div>`;
+  }).join("");
+  const early = list => list.filter(x => x.minute >= 0 && x.minute <= 15).length;
+
+  const table = new Map();
+  matches.filter(m => m.season === state.season && m.stage === "League phase" && m.hs != null && m.as != null).forEach(m => {
+    [[m.home, m.hs, m.as, m.hp], [m.away, m.as, m.hs, m.ap]].forEach(([id, f, a, p]) => {
+      const c = table.get(id) || { id, p: 0, f: 0, a: 0, pts: 0 };
+      c.p++; c.f += f; c.a += a; c.pts += p || 0; table.set(id, c);
+    });
+  });
+  const ranked = [...table.values()].sort((x, y) => y.pts - x.pts || (y.f - y.a) - (x.f - x.a) || y.f - x.f || team(x.id).name.localeCompare(team(y.id).name)).slice(0, 20);
+  const maxF = Math.max(1, ...ranked.map(r => r.f));
+  const standings = ranked.map((r, i) => {
+    const gd = r.f - r.a;
+    return `<tr><td>${i + 1}</td><td>${img(team(r.id).logo)}</td><td><b>${esc(team(r.id).name)}</b></td><td style="width:170px"><div class="track" style="height:8px"><i style="width:${r.f / maxF * 100}%"></i></div></td><td>${r.f}</td><td>${r.a}</td><td class="${gd > 0 ? "up" : gd < 0 ? "down" : ""}">${gd > 0 ? "+" : ""}${gd}</td><td><b>${r.pts}</b></td></tr>`;
+  }).join("");
+
+  const bins = [["0-15", 0, 15], ["16-30", 16, 30], ["31-45", 31, 45], ["46-60", 46, 60], ["61-75", 61, 75], ["76-90", 76, 90], ["90+", 91, 200]];
+  const inBin = (list, b) => list.filter(x => x.minute >= b[1] && x.minute <= b[2]).length;
+  const values = bins.map(b => [inBin(cur, b), old ? inBin(old, b) : 0]);
+  const max = Math.max(1, ...values.flat());
+  const bar = (v, color) => `<span><b>${v}</b><i style="height:${v / max * 280}px;background:${color}"></i></span>`;
+
+  return `<div class="types">${types}</div>
+    <div class="box early"><div class="muted">EARLY GOALS (0–15 MIN)</div><div class="big" style="font-size:52px">${early(cur)}</div><div style="font-size:17px;font-weight:700">${change(early(cur), old && early(old))}</div><div class="muted">${old ? "Previous season " + prev + ": " + early(old) : ""}</div></div>
+    <div class="box"><h3>Team standings · league phase</h3><table class="standings"><tr><th>#</th><th></th><th>Club</th><th>Goals</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>${standings}</table></div>
+    <div class="box"><h3>Goals by minute</h3><p class="muted" style="text-align:center">■ <span style="color:#20d5ff">${state.season}</span>${old ? ` &nbsp; ■ <span style="color:#7c3aed">${prev}</span>` : ""}</p>
+      <div class="duration">${bins.map((b, i) => `<div><div class="cols">${bar(values[i][0], "#20d5ff")}${old ? bar(values[i][1], "#7c3aed") : ""}</div><span class="muted">${b[0]}</span></div>`).join("")}</div></div>`;
+}
+
+// ---------- 5. Final lineups ----------
+const SPOTS = { g_k: [50, 91], cb_1: [34, 74], cb2: [66, 74], ld: [13, 66], rd: [87, 66], cm: [50, 55], lm: [20, 44], rm: [80, 44], lf: [17, 23], rf: [83, 23], s: [50, 14] };
+function lineups() {
+  const rows = UCL.lineups.filter(r => r[0] === state.season);
+  const f = UCL.finals.find(x => x.SEASON === state.season) || {};
+  let html = "";
+  ["home", "away"].forEach((side, k) => {
+    const left = k ? 52.4 : 1.8, width = 45.7;
+    const mine = rows.filter(r => r[2] === side);
+    mine.forEach(r => {
+      const spot = SPOTS[(r[3] || "").replace(side + "_", "")];
+      if (!spot) return;
+      html += `<div class="player" style="left:${left + width * spot[0] / 100}%;top:${spot[1]}%">${img(r[5])}<span>${r[4] != null ? r[4] + " " : ""}${esc(r[1])}</span></div>`;
+    });
+    const name = rows[0] ? rows[0][k ? 7 : 6] : "";
+    const coach = mine.find(r => r[3] === side + "_manager");
+    html += `<div class="side" style="left:${k ? 92.2 : 7.8}%">${img(k ? f.away_team_logo : f.home_team_logo)}<div><b>${esc(name)}</b></div>${coach ? `<div class="muted">Coach: ${esc(coach[1])}</div>` : ""}</div>`;
+  });
+  return `<div class="pitch">${rows.length > 2 ? html : '<div class="side" style="left:50%">Final not played yet</div>'}</div>`;
+}
+
+// ---------- 6. Bracket ----------
+function bracket() {
+  const b = UCL.bracket.find(x => x.season === state.season);
+  if (!b) return '<div class="box"><h3>Knockout stage has not started yet</h3></div>';
+  const info = UCL.seasonInfo.find(x => x.SEASON === state.season) || {};
+  const tile = (name, logo, cls = "") => `<div class="team ${cls}">${img(logo)}<span title="${esc(name)}">${esc(name || "-")}</span></div>`;
+  const card = key => tile(b[key + "_team_name"], b[key + "_team_photo"]);
+  const col = (title, side, round, n) => `<div class="col"><h3>${title}</h3>${Array.from({ length: n }, (_, i) => card(`${side}_${round}_${i + 1}`)).join("")}</div>`;
+  const rounds = [["Round of 16", "1/8", 8], ["Quarter-final", "1/4", 4], ["Semi-final", "1/2", 2], ["Final", "1/1", 1]];
+  return `<div class="bracket">${rounds.map(r => col(r[0], "right", r[1], r[2])).join("")}
+    <div class="col" style="justify-content:center;gap:10px"><h3 style="color:#ffd34d;font-size:13px">🏆 Champion</h3>${tile(info.CHAMPION_NAME, info.CHAMPION_LOGO, "winner")}</div>
+    ${[...rounds].reverse().map(r => col(r[0], "left", r[1], r[2])).join("")}</div>`;
+}
+
+// ---------- 7. Player rankings ----------
+function rankings() {
+  const g = filtered(goals);
+  const board = (title, list, key) => {
+    const rows = topBy(list.filter(x => player(x[key]).name), x => x[key], 15);
+    const max = rows.length ? rows[0][1] : 1;
+    let rank = 0, last = null;
+    return `<div class="box"><h3>${title} · ${state.season || "all seasons"}</h3>` + rows.map(([id, v]) => {
+      if (v !== last) { rank++; last = v; }
+      const p = player(id);
+      const avatar = p.photo ? img(p.photo, "avatar") : `<span class="avatar">${esc(p.name[0])}</span>`;
+      return `<div class="row rank"><b>${rank}</b>${avatar}<div class="name">${esc(p.name)}</div><div class="track"><i style="width:${v / max * 100}%"></i></div><div class="n">${v}</div></div>`;
+    }).join("") + "</div>";
+  };
+  return board("Top goalscorers", g.filter(x => x.type.toLowerCase() !== "own goal"), "player") + board("Top assists", g, "assist");
+}
+
+// ---------- Boshqaruv ----------
+const VIEWS = [
+  { draw: overview, cls: "overview", season: "finished" },
+  { draw: records, cls: "records", season: "any", stage: true },
+  { draw: matchday, cls: "matchday", season: "one" },
+  { draw: timeline, cls: "timeline", season: "one" },
+  { draw: goalsPage, cls: "goals", season: "one", stage: true },
+  { draw: lineups, cls: "", season: "finished" },
+  { draw: bracket, cls: "", season: "finished" },
+  { draw: rankings, cls: "rankings", season: "any", stage: true }
+];
+function select(options, value, onchange, label) {
+  const s = document.createElement("select");
+  s.setAttribute("aria-label", label);
+  options.forEach(([v, t]) => s.add(new Option(t, v)));
+  s.value = value;
+  s.onchange = () => onchange(s.value);
+  return s;
+}
+function render() {
+  const view = VIEWS[state.page];
+  const allowed = view.season === "finished" ? finished : seasons;
+  if (view.season !== "any" && !allowed.includes(state.season)) state.season = finished[0];
+
+  document.getElementById("tabs").innerHTML = PAGES.map((p, i) => `<button data-page="${i}" class="${i === state.page ? "on" : ""}">${p}</button>`).join("");
+  const filters = document.getElementById("filters");
+  filters.replaceChildren();
+  const options = allowed.map(s => [s, s]);
+  if (view.season === "any") options.unshift(["", "All seasons"]);
+  filters.append(select(options, state.season, v => { state.season = v; state.round = 1; render(); }, "Season"));
+  if (view.stage) filters.append(select([["", "All stages"], ...stages.map(s => [s, s])], state.stage, v => { state.stage = v; render(); }, "Stage"));
+
+  if (!view.stage) state.stage = "";
+  const main = document.getElementById("page");
+  main.className = view.cls;
+  main.innerHTML = view.season !== "any" && !state.season ? "" : view.draw();
+}
+// Mavsum tanlanmagan bo'lsa, bitta mavsum talab qiladigan sahifalar oxirgisini oladi
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.page != null) {
+    state.page = +b.dataset.page;
+    if (VIEWS[state.page].season !== "any" && !state.season) state.season = finished[0];
+  }
+  else if (b.dataset.round) { state.round = +b.dataset.round; state.match = null; }
+  else if (b.dataset.match) state.match = b.dataset.match;
+  else if (b.dataset.play) { document.getElementById("race").setCurrentTime(b.dataset.play === "end" ? 60 : 0); return; }
+  else return;
+  render();
+});
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  const stage = document.getElementById("stage");
+  stage.style.transform = `scale(${k})`;
+  stage.style.left = (innerWidth - 1280 * k) / 2 + "px";
+  stage.style.top = (innerHeight - 720 * k) / 2 + "px";
+}
+const asked = +new URLSearchParams(location.search).get("page");
+if (asked >= 1 && asked <= PAGES.length) state.page = asked - 1;
+addEventListener("resize", fit);
+fit();
+render();
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>

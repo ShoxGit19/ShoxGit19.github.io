@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>National Health Analysis</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fff; overflow: hidden; font-family: Arial, sans-serif; color: #1b1b1f; }
+  #stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; background-size: 100% 100%; }
+  .v { position: absolute; }
+  .title { left: 215px; top: 56px; font-size: 32px; font-weight: 700; color: #5d21b0; white-space: nowrap; }
+  .author { left: 1660px; top: 62px; font-size: 24px; font-weight: 700; color: #5d21b0; }
+  .nav { display: flex; gap: 8px; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  .nav button, .seg button { flex: 1; border-radius: 24px; font-size: 18px; font-weight: 700; color: #5d21b0; white-space: nowrap; }
+  .nav button.on, .seg button.on { background: #5d21b0; color: #fff; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { border-radius: 8px; border: 2px solid #5d21b0; font-size: 17px; }
+  label { position: absolute; font-size: 16px; font-weight: 700; color: #5d21b0; }
+  select { display: block; width: 100%; margin-top: 6px; padding: 9px 10px; font-size: 18px; border: 1px solid #acadf0; border-radius: 8px; background: #fff; }
+  .kpi-name { position: absolute; font-size: 19px; font-weight: 700; white-space: nowrap; }
+  .kpi-val { position: absolute; font-size: 36px; font-weight: 700; white-space: nowrap; }
+  .kpi-yoy { position: absolute; font-weight: 700; font-size: 15px; white-space: nowrap; text-align: right; width: 150px; }
+  .up { color: #2e7d32; } .down { color: #c62828; }
+  .res { position: absolute; left: 1665px; width: 170px; }
+  .res small { display: block; margin-left: 34px; font-size: 15px; font-weight: 700; height: 40px; }
+  .res b { font-size: 26px; } .res span { font-size: 17px; color: #555; margin-left: 12px; }
+  h3 { font-size: 19px; margin-bottom: 4px; white-space: nowrap; }
+  svg { display: block; overflow: visible; font-family: Arial, sans-serif; }
+  svg text { fill: #333; }
+  svg rect:hover, svg path:hover, svg circle:hover { opacity: .75; }
+  table { width: 100%; height: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th { color: #5d21b0; font-size: 14px; padding: 3px 4px; border-bottom: 2px solid #5d21b0; text-align: center; }
+  td { padding: 2px 4px; text-align: center; border-bottom: 1px solid #eee; white-space: nowrap; }
+  td:first-child, th:first-child { text-align: left; }
+  .ring { left: 1250px; top: 205px; width: 260px; height: 255px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ring b { font-size: 46px; color: #5d21b0; }
+  .ring img { width: 175px; height: 175px; object-fit: cover; border-radius: 50%; margin-bottom: 6px; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: center; }
+  .thumbs img { width: 68px; height: 68px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 3px; }
+  .thumbs span { font-size: 13px; font-weight: 700; }
+  .about { left: 1000px; top: 235px; width: 220px; font-size: 17px; line-height: 1.5; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #5d21b0; }
+
+  /* ---- Buttons, filters and table cells (same colours) ---- */
+  body, #stage, svg, select, button { font-family: "Segoe UI", system-ui, sans-serif; }
+
+  /* Page tabs */
+  .nav { gap: 4px; padding: 4px; align-items: stretch; }
+  .nav button { border-radius: 20px; font-size: 17px; font-weight: 600; letter-spacing: .2px; transition: background .15s, box-shadow .15s; }
+  .nav button:hover:not(.on) { background: rgba(93,33,176,.09); }
+  .nav button.on { box-shadow: 0 3px 10px rgba(93,33,176,.35); }
+
+  /* Switch buttons: one joined control */
+  .seg { gap: 4px; padding: 4px; background: #f3f4f8; border: 1px solid #e3e4ef; border-radius: 12px; }
+  .seg button { border: 0; border-radius: 9px; font-size: 16px; font-weight: 600; transition: background .15s, box-shadow .15s; }
+  .seg button:hover:not(.on) { background: #fff; box-shadow: 0 1px 4px rgba(93,33,176,.14); }
+  .seg button.on { box-shadow: 0 3px 8px rgba(93,33,176,.30); }
+
+  /* Dropdown filters */
+  label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+  select {
+    appearance: none; height: 42px; padding: 0 40px 0 14px; font-size: 16px; font-weight: 500; text-transform: none; letter-spacing: 0;
+    color: #1b1b1f; border: 1px solid #d9daf0; border-radius: 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(93,33,176,.08);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235d21b0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  select:hover { border-color: #5d21b0; }
+  select:focus-visible { outline: none; border-color: #5d21b0; box-shadow: 0 0 0 3px rgba(93,33,176,.18); }
+
+  /* Table cells */
+  table { border-collapse: separate; border-spacing: 2px; font-size: 14px; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; padding: 4px 6px; border-bottom: 2px solid #5d21b0; }
+  td { border: 0; border-radius: 5px; padding: 1px 8px; }
+  td:first-child { font-weight: 600; color: #33333d; }
+  td:last-child { background: #f3f4f8; }
+  tr:hover td { box-shadow: inset 0 0 0 1px #5d21b0; }
+
+  /* Test result boxes and condition pictures */
+  .res small { font-weight: 600; }
+  .thumbs button { border-radius: 12px; padding: 5px 0; transition: background .15s, transform .15s; }
+  .thumbs button:hover { background: #f3f0fb; transform: translateY(-2px); }
+  html[lang=ru] .nav button, html[lang=uz] .nav button { font-size: 15px; }
+  html[lang=ru] .kpi-name, html[lang=uz] .kpi-name { font-size: 16px; }
+  html[lang=ru] .title, html[lang=uz] .title { font-size: 27px; }
+</style>
+</head>
+<body>
+<div id="loading">Dashboard yuklanmoqda…</div>
+<div id="stage" hidden></div>
+
+<script src="health-data.js"></script>
+<script src="health-conditions.js"></script>
+<script>
+const { names, cols, n } = HEALTH;
+const PURPLE = "#5d21b0", LILAC = "#acadf0", PINK = "#c49dfb", ORANGE = "#e66c37", NAVY = "#12239e", BLUE = "#118dff";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const AGE_GROUPS = ["18-24yrs", "25-34yrs", "35-49yrs", "50-64yrs", "65-79yrs", "80-89yrs"];
+const LOS_BUCKETS = ["Short Stay (1-3)", "Moderate Stay (4-7)", "Long Stay (8-14)", "Extended Stay (15+)"];
+cols.ageGroup = cols.age.map(a => a < 25 ? 0 : a < 35 ? 1 : a < 50 ? 2 : a < 65 ? 3 : a < 80 ? 4 : 5);
+cols.losBucket = cols.los.map(d => d <= 3 ? 0 : d <= 7 ? 1 : d <= 14 ? 2 : 3);
+const HOSPITAL_SHORT = {
+  "Cedars-Sinai Medical Center": "Cedars-Sinai", "Cleveland Clinic": "Cleveland", "Houston Methodist Hospital": "Hou. Med",
+  "Johns Hopkins Hospital": "Johns Hopkins", "Massachusetts General Hospital": "Mass Gen", "Mayo Clinic": "Mayo",
+  "NewYork-Presbyterian Hospital": "NY Presby", "Northwestern Memorial Hospital": "NW Mem", "UCLA Medical Center": "UCLA", "UCSF Medical Center": "UCSF"
+};
+
+const state = { page: 0, year: "2023", month: "", condition: "", hospital: "", demo: "age", kpi: "bill", axis: "hospital" };
+const all = [...Array(n).keys()];
+const years = [...new Set(cols.year)].sort();
+
+const fmt = v => Math.round(v).toLocaleString("en-US");
+const short = v => v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(1) + "K" : fmt(v);
+
+// Joriy sahifadagi filtrlar
+function rows(ignoreYear) {
+  const use = { condition: true, year: !ignoreYear, month: state.page === 0, hospital: state.page > 0 };
+  return all.filter(i =>
+    (!use.year || state.year === "" || cols.year[i] === +state.year) &&
+    (!use.month || state.month === "" || cols.month[i] === +state.month) &&
+    (!use.hospital || state.hospital === "" || cols.hospital[i] === +state.hospital) &&
+    (state.condition === "" || cols.condition[i] === +state.condition));
+}
+const sum = (ids, col) => ids.reduce((s, i) => s + cols[col][i], 0);
+const MEASURES = {
+  count: ids => ids.length,
+  rooms: ids => new Set(ids.map(i => cols.room[i])).size,
+  bill: ids => ids.length ? sum(ids, "bill") / ids.length : 0,
+  doctors: ids => new Set(ids.map(i => cols.doctor[i])).size,
+  los: ids => ids.length ? sum(ids, "los") / ids.length : 0,
+  age: ids => ids.length ? sum(ids, "age") / ids.length : 0
+};
+function group(ids, col, size) {
+  const out = Array.from({ length: size }, () => []);
+  ids.forEach(i => out[cols[col][i]].push(i));
+  return out;
+}
+
+// ---------- HTML yordamchilari ----------
+const stage = document.getElementById("stage");
+function add(x, y, w, h, html, cls = "") {
+  const el = document.createElement("div");
+  el.className = "v " + cls;
+  Object.assign(el.style, { left: x + "px", top: y + "px", width: w ? w + "px" : "", height: h ? h + "px" : "" });
+  el.innerHTML = html;
+  stage.append(el);
+  return el;
+}
+function slicer(x, y, w, key, title, options) {
+  const el = document.createElement("label");
+  Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px" });
+  el.textContent = title;
+  const s = document.createElement("select");
+  s.add(new Option("All", ""));
+  options.forEach(([v, t]) => s.add(new Option(t, v)));
+  s.value = state[key];
+  s.onchange = () => { state[key] = s.value; render(); };
+  el.append(s);
+  stage.append(el);
+}
+function buttons(x, y, w, h, key, options, cls = "seg") {
+  const el = add(x, y, w, h, "", cls);
+  options.forEach(([v, t]) => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    if (state[key] === v) b.className = "on";
+    b.onclick = () => { state[key] = v; render(); };
+    el.append(b);
+  });
+}
+const opts = list => list.map((t, i) => [String(i), t]);
+
+// ---------- Diagrammalar ----------
+const T = (x, y, s, extra = "") => `<text x="${x}" y="${y}" ${extra}>${s}</text>`;
+function legend(series, colors) {
+  let x = 0;
+  return series.map((s, i) => {
+    const out = `<circle cx="${x + 7}" cy="8" r="7" style="fill:${colors[i]}"/>` + T(x + 20, 13, s, 'font-size="15"');
+    x += 44 + Math.max(s.length, 8) * 9; // tarjima qilingan so'zlar uzunroq bo'ladi
+    return out;
+  }).join("");
+}
+function columns(w, h, cats, series, colors, data, { labels = true, money = false } = {}) {
+  const top = series.length > 1 ? 52 : 24, bottom = 26, base = h - bottom;
+  const max = Math.max(1, ...data.flat());
+  const slot = w / cats.length, bw = Math.min(60, slot * .8 / series.length);
+  let s = series.length > 1 ? legend(series, colors) : "";
+  cats.forEach((c, i) => {
+    const start = slot * i + (slot - bw * series.length) / 2;
+    series.forEach((name, j) => {
+      const v = data[j][i], bh = v / max * (base - top), x = start + bw * j;
+      s += `<rect x="${x + 1}" y="${base - bh}" width="${Math.max(1, bw - 2)}" height="${bh}" rx="3" style="fill:${colors[j]}"><title>${c}${series.length > 1 ? ", " + name : ""}: ${money ? "$" : ""}${fmt(v)}</title></rect>`;
+      if (labels && bw >= 30 && v) s += T(x + bw / 2, base - bh - 5, (money ? "$" : "") + short(v), 'text-anchor="middle" font-size="13"');
+    });
+    const maxChars = Math.floor(slot / 7.5);
+    s += T(slot * i + slot / 2, h - 7, c.length > maxChars ? c.slice(0, maxChars - 1) + "…" : c, 'text-anchor="middle" font-size="14"');
+  });
+  return `<svg width="${w}" height="${h}">${s}<line x1="0" x2="${w}" y1="${base}" y2="${base}" stroke="#ccc"/></svg>`;
+}
+function donut(w, h, cats, vals, colors) {
+  const total = vals.reduce((a, b) => a + b, 0) || 1;
+  const cx = w / 2, cy = (h - 62) / 2, r = Math.min(cx, cy) - 18, C = 2 * Math.PI * r;
+  let off = 0, s = "";
+  vals.forEach((v, i) => {
+    const len = v / total * C;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="34" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"><title>${cats[i]}: ${fmt(v)}</title></circle>`;
+    off += len;
+    const lx = (i % 2) * w / 2 + 6, ly = h - 38 + Math.floor(i / 2) * 24;
+    s += `<rect x="${lx}" y="${ly - 11}" width="12" height="12" rx="3" style="fill:${colors[i]}"/>` + T(lx + 18, ly, `${cats[i]} ${(v / total * 100).toFixed(1)}%`, 'font-size="14"');
+  });
+  s += T(cx, cy + 9, short(total), 'text-anchor="middle" font-size="26" font-weight="700"');
+  return `<svg width="${w}" height="${h}">${s}</svg>`;
+}
+function lines(w, h, cats, series, colors, data, money) {
+  const left = 62, top = 40, base = h - 26;
+  const flat = data.flat().filter(v => v > 0);
+  let min = flat.length ? Math.min(...flat) : 0, max = flat.length ? Math.max(...flat) : 1;
+  const pad = (max - min) * .15 || 1; min = Math.max(0, min - pad); max += pad;
+  const X = i => left + (w - left - 14) * i / (cats.length - 1);
+  const Y = v => base - (v - min) / (max - min) * (base - top);
+  const label = v => (money ? "$" : "") + (max < 100 ? v.toFixed(1) : short(v));
+  let s = legend(series, colors);
+  for (let k = 0; k < 5; k++) {
+    const v = min + (max - min) * k / 4;
+    s += `<line x1="${left}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/>` + T(left - 8, Y(v) + 5, label(v), 'text-anchor="end" font-size="13"');
+  }
+  cats.forEach((c, i) => s += T(X(i), h - 6, c, 'text-anchor="middle" font-size="14"'));
+  data.forEach((vals, j) => {
+    const pts = vals.map((v, i) => v ? [X(i), Y(v), i, v] : null).filter(Boolean);
+    s += `<polyline points="${pts.map(p => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${colors[j]}" stroke-width="2.5"/>`;
+    pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" style="fill:${colors[j]}"><title>${cats[p[2]]}, ${series[j]}: ${label(p[3])}</title></circle>`);
+  });
+  return `<svg width="${w}" height="${h}">${s}</svg>`;
+}
+function matrix(corner, rowNames, colNames, rowCol, colCol, ids) {
+  const m = rowNames.map(() => colNames.map(() => 0));
+  ids.forEach(i => m[cols[rowCol][i]][cols[colCol][i]]++);
+  const max = Math.max(1, ...m.flat());
+  return `<table><tr><th>${corner}</th>${colNames.map(c => `<th>${c}</th>`).join("")}<th>Total</th></tr>` +
+    rowNames.map((r, i) => `<tr><td>${r.replace(" Hospital", "").replace(" Medical Center", " MC")}</td>` +
+      m[i].map(v => `<td style="background:rgba(196,157,251,${(v / max * .85).toFixed(2)})">${fmt(v)}</td>`).join("") +
+      `<td><b>${fmt(m[i].reduce((a, b) => a + b, 0))}</b></td></tr>`).join("") + "</table>";
+}
+
+// ---------- Umumiy qism: sarlavha va 6 ta KPI ----------
+function header() {
+  add(235, 58, 0, 0, "NATIONAL HEALTH", "title");
+  add(1670, 64, 0, 0, "SHOXGIT19", "author");
+  buttons(600, 54, 705, 48, "page", [[0, "Patients Demographics"], [1, "Key Trends"], [2, "Treatment & Cost"]], "nav");
+}
+function compare(now, prevValue, f) {
+  if (state.year === "") return ["Yil tanlang", ""];
+  if (!prevValue) return ["No Data", ""];
+  const d = (now / prevValue - 1) * 100;
+  const y = +state.year - 1;
+  return [`${d > 0 ? "↑" : "↓"} ${d.toFixed(1)}% Vs ${y}<br><span style="color:#777;font-size:13px">${y}: ${f(prevValue)}</span>`, d > 0 ? "up" : "down"];
+}
+function kpis(ids) {
+  const prev = state.year === "" ? [] : rows(true).filter(i => cols.year[i] === +state.year - 1);
+  const cards = [
+    ["Admitted Patients", "count", short, 126, 249], ["Rooms/Bedspace", "rooms", fmt, 434, 249], ["Avg Billing Amount", "bill", v => "$" + short(v), 730, 249],
+    ["Doctors", "doctors", short, 126, 400], ["Avg LOS (Days)", "los", v => v.toFixed(1), 434, 400], ["Avg age", "age", v => v.toFixed(1), 730, 400]
+  ];
+  cards.forEach(([title, key, f, x, top]) => {
+    const now = MEASURES[key](ids);
+    add(x, top - 8, 0, 0, title, "kpi-name");
+    add(x - 54, top + 42, 0, 0, f(now), "kpi-val");
+    const [text, cls] = compare(now, prev.length ? MEASURES[key](prev) : 0, f);
+    add(x + 55, top + 46, 0, 0, text, "kpi-yoy " + cls);
+  });
+  return prev;
+}
+
+// ---------- Sahifalar ----------
+function pageDemographics(ids) {
+  slicer(376, 135, 251, "month", "Month", opts(MONTHS));
+  slicer(682, 135, 251, "year", "Year", years.map(y => [String(y), y]));
+  slicer(995, 150, 215, "condition", "Medical Condition", opts(names.condition));
+  const cond = state.condition === "" ? null : names.condition[state.condition];
+  if (cond) {
+    add(1000, 235, 225, 0, CONDITIONS[cond].text, "about");
+    add(1250, 205, 260, 255, `<img src="${CONDITIONS[cond].img}" alt="${cond}"><span style="font-size:19px;font-weight:700">${cond}: ${short(ids.length)}</span>`, "ring");
+  } else {
+    add(1000, 235, 220, 0, "Select a medical condition (or click a picture) to see its description.", "about");
+    const grid = add(1250, 215, 260, 235, "", "thumbs");
+    names.condition.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<img src="${CONDITIONS[c].img}" alt=""><span>${c}</span>`;
+      b.onclick = () => { state.condition = String(i); render(); };
+      grid.append(b);
+    });
+  }
+  const tests = group(ids, "test", names.test.length);
+  [["Normal", "Normal Results", 186], ["Inconclusive", "Inconclusive Results", 298], ["Abnormal", "Abnormal Results", 412]].forEach(([key, title, y]) => {
+    const c = tests[names.test.indexOf(key)].length;
+    add(1665, y, 170, 0, `<small>${title}</small><b>${short(c)}</b><span>${ids.length ? (c / ids.length * 100).toFixed(1) : 0}%</span>`, "res");
+  });
+
+  buttons(180, 552, 700, 46, "demo", [["age", "By Age Group"], ["blood", "By Blood Group"], ["cond", "By Med Condition"]]);
+  const [col, cats, title] = { age: ["ageGroup", AGE_GROUPS, "Age Group"], blood: ["blood", names.blood, "Blood Group"], cond: ["condition", names.condition, "Condition"] }[state.demo];
+  const order = [...cats.keys()];
+  if (col !== "ageGroup") {
+    const totals = group(ids, col, cats.length).map(a => a.length);
+    order.sort((a, b) => totals[b] - totals[a]);
+  }
+  const byGender = group(ids, "gender", names.gender.length);
+  const data = byGender.map(g => { const c = group(g, col, cats.length); return order.map(k => c[k].length); });
+  add(87, 610, 832, 395, `<h3>${title}</h3>` + columns(832, 365, order.map(k => cats[k]), names.gender, [PURPLE, LILAC, ORANGE], data));
+
+  const byCond = group(ids, "condition", names.condition.length).map(a => a.length);
+  add(1044, 550, 752, 150, columns(752, 148, names.condition, ["Patients"], [PURPLE], [byCond]));
+  add(1015, 715, 825, 295, matrix("Hospital", names.hospital, names.condition, "hospital", "condition", ids));
+}
+
+function pageTrends(ids) {
+  slicer(371, 135, 253, "condition", "Medical Condition", opts(names.condition));
+  slicer(681, 135, 253, "hospital", "Hospital", opts(names.hospital));
+  const days = group(ids, "weekend", 2).map(a => a.length);
+  add(1000, 170, 400, 330, "<h3>Day Type</h3>" + donut(400, 305, ["Weekday", "Weekend"], days, [PURPLE, PINK]));
+  const los = group(ids, "losBucket", 4).map(a => a.length);
+  add(1455, 170, 390, 330, "<h3>Length of Stay</h3>" + donut(390, 305, LOS_BUCKETS, los, [PURPLE, PINK, NAVY, ORANGE]));
+
+  slicer(95, 550, 230, "year", "Year", years.map(y => [String(y), y]));
+  buttons(345, 565, 575, 46, "kpi", [["count", "Admitted Patients"], ["los", "Avg LOS"], ["bill", "Avg Billing Amt"]]);
+  const title = { count: "Currently Viewing Admitted Patients Trend", los: "Currently Viewing Avg Length of Stay Trend", bill: "Currently Viewing Avg Billing Trend" }[state.kpi];
+  const data = group(ids, "type", names.type.length).map(g => group(g, "month", 12).map(MEASURES[state.kpi]));
+  add(80, 635, 840, 375, `<h3>${title}</h3>` + lines(840, 345, MONTHS, names.type, [BLUE, NAVY, ORANGE], data, state.kpi === "bill"));
+
+  const monthRows = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  add(1015, 555, 825, 28, "<h3>Admissions by month and weekday</h3>");
+  add(1015, 592, 825, 415, matrix("Month", monthRows, ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "month", "weekday", ids));
+}
+
+function pageCost(ids, prev) {
+  slicer(371, 135, 253, "condition", "Medical Condition", opts(names.condition));
+  slicer(681, 135, 253, "hospital", "Hospital", opts(names.hospital));
+  const types = group(ids, "type", names.type.length);
+  const colors = [BLUE, NAVY, ORANGE];
+  const losTotals = group(ids, "losBucket", 4).map(a => sum(a, "bill"));
+  const losOrder = [0, 1, 2, 3].sort((a, b) => losTotals[b] - losTotals[a]);
+  const byLos = types.map(g => { const c = group(g, "losBucket", 4); return losOrder.map(k => sum(c[k], "bill")); });
+  add(1000, 165, 835, 335, "<h3>Total Billing by Length of Stay</h3>" + columns(835, 305, losOrder.map(k => LOS_BUCKETS[k]), names.type, colors, byLos, { money: true }));
+
+  slicer(95, 550, 230, "year", "Year", years.map(y => [String(y), y]));
+  buttons(420, 565, 500, 46, "axis", [["hospital", "Hospital"], ["insurance", "Insurance Provider"]]);
+  const cats = names[state.axis];
+  const totals = group(ids, state.axis, cats.length).map(a => sum(a, "bill"));
+  const order = [...cats.keys()].sort((a, b) => totals[b] - totals[a]);
+  const data = types.map(g => { const c = group(g, state.axis, cats.length); return order.map(k => sum(c[k], "bill")); });
+  const labels = order.map(k => HOSPITAL_SHORT[cats[k]] || cats[k]);
+  const medCon = state.condition === "" ? "All Conditions" : names.condition[state.condition];
+  add(75, 635, 850, 375, `<h3>Total Billing Accumulated by ${medCon}</h3>` + columns(850, 345, labels, names.type, colors, data, { money: true, labels: false }));
+
+  const total = sum(ids, "bill");
+  const [yoy, cls] = compare(total, sum(prev, "bill"), v => "$" + short(v));
+  add(1015, 555, 825, 60, `<h3>Total Billing: $${short(total)} <span class="${cls}" style="font-size:15px;margin-left:12px">${yoy.replace("<br>", " · ")}</span></h3><span style="font-size:15px;color:#666">Patients by condition and medication</span>`);
+  add(1015, 635, 825, 340, matrix("Condition", names.condition, names.medication, "condition", "medication", ids));
+}
+
+function render() {
+  stage.replaceChildren();
+  stage.style.backgroundImage = `url(health-bg${state.page + 1}.jpg)`;
+  const ids = rows();
+  header();
+  const prev = kpis(ids);
+  [pageDemographics, pageTrends, pageCost][state.page](ids, prev);
+}
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${k})`;
+  stage.style.left = (innerWidth - 1920 * k) / 2 + "px";
+  stage.style.top = (innerHeight - 1080 * k) / 2 + "px";
+}
+const asked = +new URLSearchParams(location.search).get("page");
+if (asked >= 1 && asked <= 3) state.page = asked - 1;
+addEventListener("resize", fit);
+render();
+fit();
+stage.hidden = false;
+document.getElementById("loading").remove();
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>
