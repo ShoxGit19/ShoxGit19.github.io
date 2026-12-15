@@ -296,6 +296,21 @@
 
     <article class="card project">
       <div class="info">
+        <h3>IATA DDS File Builder</h3>
+        <p data-i18n="ddsText"></p>
+        <div class="tags"><span>SQL</span><span>PostgreSQL</span><span>Python</span><span>pandas</span><span>ETL</span></div>
+        <div class="links">
+          <button class="open" type="button" data-dashboard="dds"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="openCode"></span></button>
+        </div>
+      </div>
+      <div class="visual">
+        <h4 data-i18n="dataFlow"></h4>
+        <ol class="flow"><li data-i18n="dds1"></li><li data-i18n="dds2"></li><li data-i18n="dds3"></li><li data-i18n="dds4"></li></ol>
+      </div>
+    </article>
+
+    <article class="card project">
+      <div class="info">
         <h3>National Health Analysis</h3>
         <p data-i18n="healthText"></p>
         <div class="tags"><span>Power BI</span><span>DAX</span><span>Excel</span></div>
@@ -490,6 +505,14 @@ const TEXT = {
   sql2: ["Which hospitals lead for each condition?", "Har bir kasallik böyiça qaysi şifoxona oldinda?", "Какие больницы лидируют по каждому заболеванию?"],
   sql3: ["How do stay and cost differ by age?", "Yoşga qarab yotiş muddati va xarajat qanday farq qiladi?", "Как срок и расходы зависят от возраста?"],
   sql4: ["Where are unusually expensive cases?", "Juda qimmat holatlar qayerda köp?", "Где больше необычно дорогих случаев?"],
+  ddsText: ["A daily pipeline for the file submitted to IATA: a SQL view collects the day's bookings, payments, coupons and flights, and a Python script cleans them and writes the fixed-width text file.",
+    "IATAga topşiriladigan kunlik fayl uçun pipeline: SQL view kunlik bronlar, tölovlar, kuponlar va reyslarni yiğadi, Python skripti ularni tozalab, qatʼiy uzunlikdagi matn faylni yozadi.",
+    "Ежедневный пайплайн файла для IATA: SQL-представление собирает брони, платежи, купоны и рейсы за день, а Python-скрипт очищает их и записывает текстовый файл фиксированной ширины."],
+  openCode: ["View the code", "Kodni köriş", "Смотреть код"],
+  dds1: ["PostgreSQL tables: bookings, payments, flights", "PostgreSQL jadvallari: bronlar, tölovlar, reyslar", "Таблицы PostgreSQL: брони, платежи, рейсы"],
+  dds2: ["SQL view: one row per coupon", "SQL view: har bir kupon uçun bitta qator", "SQL-представление: одна строка на купон"],
+  dds3: ["Python: clean, format, fixed width", "Python: tozalaş, formatlaş, qatʼiy uzunlik", "Python: очистка, форматирование, фикс. ширина"],
+  dds4: ["Text file for IATA with header and trailer", "IATA uçun sarlavha va yakun qatorli matn fayl", "Текстовый файл для IATA с заголовком и итоговой строкой"],
   workExperience: ["Work experience", "Iş tajribasi", "Опыт работы"],
   job1d: ["January 2024 – July 2024", "Yanvar 2024 – Iyul 2024", "Январь 2024 – июль 2024"],
   job1t: ["Intern", "Amaliyotçi", "Стажёр"],
@@ -560,7 +583,7 @@ addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 // Dashboard oynasi
-const DASHBOARDS = { health: "dashboards/health.html", uefa: "dashboards/uefa.html", sql: "dashboards/sql.html", bot: "dashboards/telegram-bot.html" };
+const DASHBOARDS = { dds: "dashboards/dds.html", health: "dashboards/health.html", uefa: "dashboards/uefa.html", sql: "dashboards/sql.html", bot: "dashboards/telegram-bot.html" };
 const viewer = document.getElementById("viewer");
 const frame = document.getElementById("viewer-frame");
 document.querySelectorAll("[data-dashboard]").forEach(button => {

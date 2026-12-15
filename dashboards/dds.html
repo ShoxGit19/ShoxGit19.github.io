@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IATA DDS file builder</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { overflow: hidden; }
+  body { background: #0a0f1d; color: #e6ecf7; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #stage { position: absolute; width: 1280px; height: 720px; transform-origin: 0 0; display: grid; grid-template-columns: 320px 1fr; gap: 14px; padding: 16px; }
+  aside { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  h1 { font-size: 20px; line-height: 1.25; }
+  .muted { color: #8b9bbd; font-size: 12.5px; }
+  #list { display: contents; }
+  aside button { text-align: left; background: #111a30; border: 1px solid #1f2c4a; border-radius: 11px; color: #dbe5f8; font: inherit; font-size: 13.5px; font-weight: 600; padding: 10px 14px; cursor: pointer; }
+  aside button small { display: block; color: #6ea8ff; font: 400 12px Consolas, monospace; margin-top: 3px; }
+  aside button:hover { border-color: #3b82f6; }
+  aside button[aria-pressed="true"] { background: #1b3160; border-color: #3b82f6; }
+  .files { margin-top: auto; display: grid; gap: 8px; }
+  .files a { display: block; text-align: center; padding: 9px; border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none; font: 600 13px Consolas, monospace; }
+  .files a + a { background: #16223e; border: 1px solid #2d4470; color: #cfe0ff; }
+  .note { font-size: 11.5px; color: #7586a8; line-height: 1.4; }
+  section { height: 688px; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: #111a30; border: 1px solid #1f2c4a; border-radius: 12px; overflow: auto; scrollbar-width: thin; scrollbar-color: #2a3a5f transparent; min-height: 0; }
+  .panel.fill { flex: 1; }
+  pre { padding: 14px 20px; font: 12.4px/1.5 Consolas, monospace; color: #d6e2fb; tab-size: 4; }
+  .kw { color: #7cb7ff; font-weight: 700; } .str { color: #7ee2a8; } .num { color: #f5b95c; } .cm { color: #6f7f9f; font-style: italic; }
+  .ok { color: #7ee2a8; } .bad { color: #ff7a85; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
+  .step { background: #0e1730; border: 1px solid #1f2c4a; border-radius: 12px; padding: 14px 16px; }
+  .step i { float: left; width: 30px; height: 30px; margin: 0 12px 4px 0; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #7c3aed); display: grid; place-items: center; font: 700 14px/1 "Segoe UI"; font-style: normal; }
+  .step b { display: block; font-size: 15px; line-height: 30px; margin-bottom: 6px; }
+  .step p { color: #a9b8d6; font-size: 13.5px; clear: left; }
+  .meta { padding: 12px 18px; font: 12.5px/1.6 Consolas, monospace; color: #cfe0ff; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta span { color: #6ea8ff; display: inline-block; min-width: 92px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { position: sticky; top: 0; background: #16223e; text-align: left; padding: 7px 14px; font: 700 11.5px Consolas, monospace; color: #9fb3dc; }
+  td { padding: 4px 14px; border-top: 1px solid #1f2c4a; font-family: Consolas, monospace; white-space: nowrap; }
+  td.n, th.n { text-align: right; }
+  tr.dim td { color: #5c6b8c; }
+  td.v { color: #7ee2a8; }
+
+  @media (max-width: 760px) {
+    html, body { overflow: auto; }
+    #stage { position: static; width: auto; height: auto; display: flex; flex-direction: column; padding: 12px; }
+    #list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    #list button { flex: 0 0 190px; }
+    .files { order: 1; margin-top: 0; }
+    section { height: auto; }
+    .panel { flex: 0 0 auto; }
+    .panel.fill { max-height: 70vh; }
+    .steps { grid-template-columns: 1fr; }
+    pre { font-size: 12px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside>
+    <div><h1 id="title"></h1><p class="muted" id="sub"></p></div>
+    <div id="list"></div>
+    <div class="files">
+      <a href="dds_view.sql" download>dds_view.sql</a>
+      <a href="dds_build.py" download>dds_build.py</a>
+    </div>
+    <p class="note" id="note"></p>
+  </aside>
+  <section id="main"></section>
+</div>
+<script src="dds-data.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang") || "en";
+const L = Math.max(0, ["en", "uz", "ru"].indexOf(lang));
+document.documentElement.lang = lang;
+
+const W = {
+  title: ["IATA DDS file builder", "IATA DDS fayl yaratuvçisi", "Генератор файла IATA DDS"],
+  sub: ["SQL view + Python · fixed-width text file", "SQL view + Python · qatʼiy uzunlikdagi matn fayl", "SQL-представление + Python · текстовый файл фиксированной ширины"],
+  note: ["Table names are simplified and every sample value is made up. No real tickets or company data are shown.",
+    "Jadval nomlari soddalaştirilgan, namunadagi barça qiymatlar töqib çiqarilgan. Haqiqiy bilet yoki kompaniya maʼlumotlari körsatilmaydi.",
+    "Названия таблиц упрощены, все значения в примере вымышлены. Реальные билеты и данные компании не показываются."],
+  file: ["File name", "Fayl nomi", "Имя файла"],
+  header: ["Header", "Sarlavha", "Заголовок"],
+  trailer: ["Trailer", "Yakun qatori", "Завершающая строка"],
+  cols: [["Field", "Pos", "Len", "Value"], ["Maydon", "Örni", "Uzunlik", "Qiymat"], ["Поле", "Поз.", "Длина", "Значение"]]
+};
+const ITEMS = [
+  { id: "flow", t: ["How it works", "Qanday işlaydi", "Как это работает"], s: ["6 steps", "6 qadam", "6 шагов"] },
+  { id: "sql", t: ["SQL view", "SQL view", "SQL-представление"], s: ["CTE · DISTINCT ON · JOIN", "CTE · DISTINCT ON · JOIN", "CTE · DISTINCT ON · JOIN"] },
+  { id: "py", t: ["Python builder", "Python skripti", "Python-скрипт"], s: ["pandas · fixed-width", "pandas · qatʼiy uzunlik", "pandas · фикс. ширина"] },
+  { id: "rec", t: ["Sample record", "Namunaviy yozuv", "Пример записи"], s: [`${DDS.recordLength.toLocaleString("en-US")} characters · ${DDS.fields.length} fields`, `${DDS.recordLength.toLocaleString("en-US")} belgi · ${DDS.fields.length} maydon`, `${DDS.recordLength.toLocaleString("en-US")} символов · ${DDS.fields.length} полей`] },
+  { id: "tests", t: ["Self-test", "Özini tekşiriş", "Самопроверка"], s: ["18 checks · all passed", "18 tekşiruv · hammasi ötdi", "18 проверок · все пройдены"] }
+];
+const STEPS = [
+  [["SQL view collects the day", "Joins bookings, payments, coupons, flights and agent lists. Keeps the latest row per passenger and segment, fills zero fares from reference fares and finds the agent country and IATA code."],
+   ["SQL view kunni yiğadi", "Bronlar, tölovlar, kuponlar, reyslar va agentlar röyxatini birlaştiradi. Har bir yölovçi va segment uçun oxirgi qatorni oladi, nol tarifni maʼlumotnomadagi tarif bilan töldiradi, agentning davlati va IATA kodini topadi."],
+   ["SQL-представление собирает день", "Объединяет бронирования, платежи, купоны, рейсы и списки агентов. Берёт последнюю строку по пассажиру и сегменту, подставляет справочный тариф вместо нулевого и определяет страну и код IATA агента."]],
+  [["Python cleans the data", "Keeps valid agents, drops zero-fare tickets, parses dates and times, picks the agent IATA code and country, and turns money into whole units."],
+   ["Python maʼlumotni tozalaydi", "Yaroqli agentlarni qoldiradi, nol tarifli biletlarni olib tashlaydi, sana va vaqtni ajratadi, agentning IATA kodi va davlatini tanlaydi, pulni butun birlikka ögiradi."],
+   ["Python очищает данные", "Оставляет подходящих агентов, убирает билеты с нулевым тарифом, разбирает даты и время, выбирает код IATA и страну агента, переводит суммы в целые единицы."]],
+  [["One row per ticket", "Splits every ticket into Route 1 and Route 2 (its first two coupons) and keeps all ticket-level fields, so nothing is lost in the merge."],
+   ["Har bir bilet bitta qator", "Har bir biletni Route 1 va Route 2 ga (dastlabki ikki kupon) böladi va bilet darajasidagi barça maydonlarni saqlaydi, birlaştirishda hech narsa yöqolmaydi."],
+   ["Один билет — одна строка", "Делит каждый билет на Route 1 и Route 2 (первые два купона) и сохраняет все поля уровня билета, поэтому при объединении ничего не теряется."]],
+  [["Codes and fixed width", "Maps coupon status, sales channel and currency decimals, then pads every field to its width. Each record is exactly 1,223 characters."],
+   ["Kodlar va qatʼiy uzunlik", "Kupon holati, sotuv kanali va valyuta kasr xonalarini kodlarga ögiradi, keyin har bir maydonni belgilangan uzunlikka keltiradi. Har bir yozuv aniq 1 223 belgi."],
+   ["Коды и фиксированная ширина", "Приводит статус купона, канал продаж и число знаков валюты к кодам, затем дополняет каждое поле до своей ширины. Каждая запись — ровно 1 223 символа."]],
+  [["Header, records, trailer", "The header period comes from the issue dates found in the data. The trailer holds the record count. Lines end with CRLF."],
+   ["Sarlavha, yozuvlar, yakun", "Sarlavhadagi davr maʼlumotdagi bilet berilgan sanalardan olinadi. Yakun qatorida yozuvlar soni bor. Qatorlar CRLF bilan tugaydi."],
+   ["Заголовок, записи, итог", "Период в заголовке берётся из дат выписки в данных. В завершающей строке указано число записей. Строки заканчиваются CRLF."]],
+  [["Tested before it ships", "18 self-test checks cover the layout, currency decimals, return tickets, mobile sales and refunds."],
+   ["Yuborishdan oldin tekşiriladi", "18 ta tekşiruv layout, valyuta kasr xonalari, qaytiş biletlari, mobil sotuvlar va qaytarilgan biletlarni qamrab oladi."],
+   ["Проверка перед отправкой", "18 проверок покрывают структуру записи, знаки валюты, билеты туда-обратно, мобильные продажи и возвраты."]]
+];
+
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const SQL_KW = "WITH|AS|SELECT|FROM|WHERE|GROUP BY|ORDER BY|PARTITION BY|OVER|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|AND|OR|NOT|IS|NULL|IN|LIKE|DESC|DISTINCT ON|DISTINCT|CREATE OR REPLACE VIEW|VALUES|COALESCE|COUNT|SUM|MAX|TRIM|LEFT|split_part|regexp_replace|DATE";
+const PY_KW = "def|import|from|return|if|else|elif|for|in|not|and|or|with|as|None|True|False|try|except|raise|nonlocal|lambda|is|print";
+function paint(code, kind) {
+  const kw = kind === "sql" ? SQL_KW : PY_KW;
+  const comment = kind === "sql" ? "--[^\\n]*" : "#[^\\n]*";
+  const str = kind === "sql" ? "'[^'\\n]*'" : "\"\"\"[\\s\\S]*?\"\"\"|'[^'\\n]*'|\"[^\"\\n]*\"";
+  const re = new RegExp(`(${str})|(${comment})|\\b(${kw})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`, "g");
+  return esc(code).replace(re, (m, s, c, k, n) => `<span class="${s ? "str" : c ? "cm" : k ? "kw" : "num"}">${m}</span>`);
+}
+
+const main = document.getElementById("main");
+function show(id) {
+  document.querySelectorAll("#list button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  if (id === "flow") {
+    main.innerHTML = `<div class="panel fill"><div class="steps">${STEPS.map((s, i) => `<div class="step"><i>${i + 1}</i><b>${esc(s[L][0])}</b><p>${esc(s[L][1])}</p></div>`).join("")}</div></div>`;
+  } else if (id === "sql" || id === "py") {
+    main.innerHTML = `<div class="panel fill"><pre>${paint(DDS[id], id)}</pre></div>`;
+  } else if (id === "rec") {
+    const c = W.cols[L], shorten = v => v.replace(/·{6,}$/, "·…");
+    main.innerHTML = `<div class="panel"><div class="meta"><span>${W.file[L]}</span>${esc(DDS.fileName)}\n<span>${W.header[L]}</span>${esc(DDS.header)}\n<span>${W.trailer[L]}</span>${esc(DDS.trailer)}</div></div>
+      <div class="panel fill"><table><tr><th>${c[0]}</th><th class="n">${c[1]}</th><th class="n">${c[2]}</th><th>${c[3]}</th></tr>
+      ${DDS.fields.map(f => `<tr class="${f.empty ? "dim" : ""}"><td>${esc(f.name)}</td><td class="n">${f.start}</td><td class="n">${f.width}</td><td class="v">${esc(shorten(f.value))}</td></tr>`).join("")}</table></div>`;
+  } else {
+    main.innerHTML = `<div class="panel fill"><pre>${esc(DDS.tests).replace(/\[OK  \]/g, '<span class="ok">[OK  ]</span>').replace(/\[FAIL\]/g, '<span class="bad">[FAIL]</span>')}</pre></div>`;
+  }
+}
+document.getElementById("title").textContent = W.title[L];
+document.getElementById("sub").textContent = W.sub[L];
+document.getElementById("note").textContent = W.note[L];
+ITEMS.forEach(item => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.id = item.id;
+  b.innerHTML = `${esc(item.t[L])}<small>${esc(item.s[L])}</small>`;
+  b.onclick = () => show(item.id);
+  document.getElementById("list").append(b);
+});
+show(["flow", "sql", "py", "rec", "tests"].includes(params.get("tab")) ? params.get("tab") : "flow");
+
+function fit() {
+  const stage = document.getElementById("stage");
+  if (matchMedia("(max-width: 760px)").matches) { stage.removeAttribute("style"); return; }
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `scale(${k})`;
+  stage.style.left = (innerWidth - 1280 * k) / 2 + "px";
+  stage.style.top = (innerHeight - 720 * k) / 2 + "px";
+}
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>
