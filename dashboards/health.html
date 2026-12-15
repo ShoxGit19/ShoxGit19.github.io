@@ -88,7 +88,8 @@
 </style>
 </head>
 <body>
-<div id="loading">Dashboard yuklanmoqda…</div>
+<div id="loading"></div>
+<script>document.getElementById("loading").textContent = ({ en: "Loading dashboard…", uz: "Dashboard yuklanmoqda…", ru: "Загрузка дашборда…" })[new URLSearchParams(location.search).get("lang")] || "Loading dashboard…";</script>
 <div id="stage" hidden></div>
 
 <script src="health-data.js"></script>
