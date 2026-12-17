@@ -332,7 +332,9 @@
       <div class="info">
         <h3>SQL Analysis: Hospital Data</h3>
         <p data-i18n="sqlText"></p>
-        <div class="tags"><span>SQL</span><span>CTE</span><span>Window Functions</span><span>JOIN</span></div>
+        <p data-i18n="containerText"></p>
+        <p data-i18n="deliveryText"></p>
+        <div class="tags"><span>SQL Server</span><span>1C</span><span>CTE</span><span>Window Functions</span><span>JOIN</span></div>
         <div class="links">
           <button class="open" type="button" data-dashboard="sql"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="openQueries"></span></button>
         </div>
@@ -501,6 +503,12 @@ const TEXT = {
   sqlText: ["Six analytical SQL queries on 55,500 hospital records, each shown with its real result.",
     "55 500 ta şifoxona yozuvi ustida oltita tahliliy SQL sörov, har biri haqiqiy natijasi bilan.",
     "Шесть аналитических SQL-запросов по 55 500 записям о пациентах, каждый с реальным результатом."],
+  containerText: ["1C container analysis: paired acceptance and shipment records to derive storage, movement type, terminal status and Import/Export classification.",
+    "1C konteyner tahlili: qabul va jo‘natish yozuvlarini birlashtirib, saqlash joyi, transport turi, terminal holati va Import/Eksport statusini aniqladim.",
+    "Анализ контейнеров 1С: сопоставил приёмку и отправку, определил хранение, тип транспорта, статус терминала и классификацию Импорт/Экспорт."],
+  deliveryText: ["1C delivery analysis: combined own and contracted transport documents to report dates, routes, mileage, truck type, carrier and customer.",
+    "1C delivery tahlili: o‘zimizniki va jalb qilingan transport hujjatlarini birlashtirib, sana, yo‘nalish, kilometr, mashina turi, tashuvchi va mijozni chiqardim.",
+    "Анализ доставок 1С: объединил документы собственного и привлечённого транспорта, вывел даты, маршруты, пробег, тип машины, перевозчика и заказчика."],
   openQueries: ["View queries", "Sörovlarni köriş", "Смотреть запросы"],
   sqlAnswers: ["Questions it answers", "Qaysi savollarga javob beradi", "На какие вопросы отвечает"],
   sql1: ["How does billing change year over year?", "Hisob yildan yilga qanday özgaryapti?", "Как меняются счета год к году?"],
