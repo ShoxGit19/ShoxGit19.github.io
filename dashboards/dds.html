@@ -98,10 +98,10 @@ const STEPS = [
    ["SQL view kunni yiğadi", "Bronlar, tölovlar, kuponlar, reyslar va agentlar röyxatini birlaştiradi. Har bir yölovçi va segment uçun oxirgi qatorni oladi, nol tarifni maʼlumotnomadagi tarif bilan töldiradi, agentning davlati va IATA kodini topadi."],
    ["SQL-представление собирает день", "Объединяет бронирования, платежи, купоны, рейсы и списки агентов. Берёт последнюю строку по пассажиру и сегменту, подставляет справочный тариф вместо нулевого и определяет страну и код IATA агента."]],
   [["Python cleans the data", "Keeps valid agents, drops zero-fare tickets, parses dates and times, picks the agent IATA code and country, and turns money into whole units."],
-   ["Python maʼlumotni tozalaydi", "Yaroqli agentlarni qoldiradi, nol tarifli biletlarni olib tashlaydi, sana va vaqtni ajratadi, agentning IATA kodi va davlatini tanlaydi, pulni butun birlikka ögiradi."],
+   ["Python maʼlumotni tozalaydi", "Yaroqli agentlarni qoldiradi, nol tarifli biletlarni olib taşlaydi, sana va vaqtni ajratadi, agentning IATA kodi va davlatini tanlaydi, pulni butun birlikka ögiradi."],
    ["Python очищает данные", "Оставляет подходящих агентов, убирает билеты с нулевым тарифом, разбирает даты и время, выбирает код IATA и страну агента, переводит суммы в целые единицы."]],
   [["One row per ticket", "Splits every ticket into Route 1 and Route 2 (its first two coupons) and keeps all ticket-level fields, so nothing is lost in the merge."],
-   ["Har bir bilet bitta qator", "Har bir biletni Route 1 va Route 2 ga (dastlabki ikki kupon) böladi va bilet darajasidagi barça maydonlarni saqlaydi, birlaştirishda hech narsa yöqolmaydi."],
+   ["Har bir bilet bitta qator", "Har bir biletni Route 1 va Route 2 ga (dastlabki ikki kupon) böladi va bilet darajasidagi barça maydonlarni saqlaydi, birlaştirişda heç narsa yöqolmaydi."],
    ["Один билет — одна строка", "Делит каждый билет на Route 1 и Route 2 (первые два купона) и сохраняет все поля уровня билета, поэтому при объединении ничего не теряется."]],
   [["Codes and fixed width", "Maps coupon status, sales channel and currency decimals, then pads every field to its width. Each record is exactly 1,223 characters."],
    ["Kodlar va qatʼiy uzunlik", "Kupon holati, sotuv kanali va valyuta kasr xonalarini kodlarga ögiradi, keyin har bir maydonni belgilangan uzunlikka keltiradi. Har bir yozuv aniq 1 223 belgi."],
@@ -110,7 +110,7 @@ const STEPS = [
    ["Sarlavha, yozuvlar, yakun", "Sarlavhadagi davr maʼlumotdagi bilet berilgan sanalardan olinadi. Yakun qatorida yozuvlar soni bor. Qatorlar CRLF bilan tugaydi."],
    ["Заголовок, записи, итог", "Период в заголовке берётся из дат выписки в данных. В завершающей строке указано число записей. Строки заканчиваются CRLF."]],
   [["Tested before it ships", "18 self-test checks cover the layout, currency decimals, return tickets, mobile sales and refunds."],
-   ["Yuborishdan oldin tekşiriladi", "18 ta tekşiruv layout, valyuta kasr xonalari, qaytiş biletlari, mobil sotuvlar va qaytarilgan biletlarni qamrab oladi."],
+   ["Yuborişdan oldin tekşiriladi", "18 ta tekşiruv layout, valyuta kasr xonalari, qaytiş biletlari, mobil sotuvlar va qaytarilgan biletlarni qamrab oladi."],
    ["Проверка перед отправкой", "18 проверок покрывают структуру записи, знаки валюты, билеты туда-обратно, мобильные продажи и возвраты."]]
 ];
 

@@ -59,8 +59,8 @@ document.documentElement.lang = lang;
 document.getElementById("title").textContent = ["SQL analysis", "SQL tahlil", "SQL-анализ"][L];
 document.getElementById("sub").textContent = [
   `${SQL.rows.toLocaleString("en-US")} hospital records · real query results`,
-  `${SQL.rows.toLocaleString("en-US")} ta şifoxona yozuvi · soʻrovlarning haqiqiy natijalari`,
-  `${SQL.rows.toLocaleString("en-US")} записей о пациентах · реальные результаты запросов`][L].replace("soʻrovlarning", "sörovlarning");
+  `${SQL.rows.toLocaleString("en-US")} ta şifoxona yozuvi · sörovlarning haqiqiy natijalari`,
+  `${SQL.rows.toLocaleString("en-US")} записей о пациентах · реальные результаты запросов`][L];
 
 const escapeHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function paint(sql) {

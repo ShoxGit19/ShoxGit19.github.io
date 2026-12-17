@@ -327,7 +327,7 @@ function timeline() {
 
   const legend = clubs.map((c, i) => `<div class="tl-team"><span class="no">${i + 1}</span>${img(team(c.id).logo)}<i style="background:${c.color}"></i><span class="name" title="${esc(team(c.id).name)}">${esc(team(c.id).name)}</span><span class="titles">${c.titles}</span></div>`).join("");
 
-  return `<div class="tl-bar"><b>LEAGUE PHASE TIMELINE · ${state.season} · ${lastRound} ROUNDS</b><span>Pastga aylantiring: ${clubs.length} ta jamoa</span><button data-play="0">↻ Qayta ko'rsatish</button><button data-play="end">⏭ Yakuniy jadval</button></div>
+  return `<div class="tl-bar"><b>LEAGUE PHASE TIMELINE · ${state.season} · ${lastRound} ROUNDS</b><span>Pastga aylantiring: ${clubs.length} ta jamoa</span><button data-play="0">↻ Qayta körsatiş</button><button data-play="end">⏭ Yakuniy jadval</button></div>
     <div class="tl-scroll"><div class="tl-body"><div class="tl-legend">${legend}</div><svg id="race" width="${width}" height="${height}" style="display:block;flex:0 0 ${width}px">${grid}${lines}</svg></div></div>`;
 }
 

@@ -49,7 +49,7 @@
     "Patients by condition and medication": ["Kasallik va dori böyiça bemorlar", "Пациенты по заболеваниям и лекарствам"],
     "No Data": ["Maʼlumot yöq", "Нет данных"],
     "Yil tanlang": ["Yil tanlang", "Выберите год"],
-    "Dashboard yuklanmoqda…": ["Dashboard yuklanmoqda…", "Загрузка дашборда…"],
+    "Daşbord yuklanmoqda…": ["Daşbord yuklanmoqda…", "Загрузка дашборда…"],
 
     // UEFA
     "Overview": ["Umumiy", "Обзор"], "Records": ["Rekordlar", "Рекорды"], "Matchday Center": ["Öyinlar", "Матчи"],
@@ -81,13 +81,13 @@
     "Knockout stage has not started yet": ["Pley-off hali boşlanmagan", "Плей-офф ещё не начался"],
     "League phase matches not found": ["Liga bosqiçi öyinlari topilmadi", "Матчи этапа лиги не найдены"],
     "LEAGUE PHASE TIMELINE": ["LIGA BOSQIÇI XRONOLOGIYASI", "ХРОНОЛОГИЯ ЭТАПА ЛИГИ"],
-    "↻ Qayta ko'rsatish": ["↻ Qayta körsatiş", "↻ Повторить"], "⏭ Yakuniy jadval": ["⏭ Yakuniy jadval", "⏭ Итоговая таблица"], "START": ["START", "СТАРТ"]
+    "↻ Qayta körsatiş": ["↻ Qayta körsatiş", "↻ Повторить"], "⏭ Yakuniy jadval": ["⏭ Yakuniy jadval", "⏭ Итоговая таблица"], "START": ["START", "СТАРТ"]
   };
   // Asli o'zbekcha bo'lgan matnlarning inglizchasi
   const ENGLISH = {
     "Yil tanlang": "Select a year",
-    "Dashboard yuklanmoqda…": "Loading dashboard…",
-    "↻ Qayta ko'rsatish": "↻ Replay",
+    "Daşbord yuklanmoqda…": "Loading dashboard…",
+    "↻ Qayta körsatiş": "↻ Replay",
     "⏭ Yakuniy jadval": "⏭ Final table"
   };
   // Raqamli matnlar: [qidiruv, inglizcha, o'zbekcha, ruscha]
